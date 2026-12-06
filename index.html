@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>研究选题助手 · 交互原型 v0.5（演示数据）</title>
+<title>研究选题助手 · 交互原型 v0.6（BYOK 双模式）</title>
 <style>
   /* ===== shadcn 极简现代 · 设计令牌（v0.5 沿用 v0.2 已确认风格） ===== */
   :root {
@@ -171,20 +171,21 @@
 
 <header class="top">
   <div class="topbar">
-    <div class="logo">研究选题助手 · 交互原型 v0.5<small>依据 04-PRD v0.6（已确认） · shadcn 极简现代</small></div>
+    <div class="logo">研究选题助手 · 交互原型 v0.6<small>依据 04-PRD v0.7（BYOK 双模式） · 公网浏览器直连 · 零外链</small></div>
     <div class="steps" id="steps">
       <div class="step on" data-s="1" title="当前步骤：导入文献">1 导入</div>
       <div class="step locked" data-s="2" title="尚未解锁：请先完成第 1 步导入文献">2 确认文献</div>
       <div class="step locked" data-s="3" title="尚未解锁：请先确认文献清单并开始分析">3 分析</div>
       <div class="step locked" data-s="4" title="尚未解锁：请先完成分析">4 结果仪表盘</div>
     </div>
+    <span class="chip" id="modeTag" title="BYOK：未填 Key 为演示模式；填 Key 后为真实模式">演示模式（未接 LLM）</span>
     <span class="badge-range" title="PRD §6.6：范围声明在 UI/报告/对话中强制展示">范围＝本批文献，不代表领域全局</span>
     <button class="ghost-btn" id="themeBtn" title="切换深浅色主题">深浅色</button>
   </div>
 </header>
 
 <main class="wrap">
-  <!-- 常驻显著标注：演示数据 / 不解析正文 -->
+  <!-- 常驻显著标注：演示数据 / 真实模式隐私提示（随模式切换） -->
   <div class="demo-banner" id="demoBanner">
     <b>演示数据：未解析自备文件正文。</b>选择本地 PDF 时仅登记文件清单（文件名、大小、数量），不读取、不解析正文；题录补全、检索结果与分析结论均为演示数据，仅供流程走查，不代表真实分析结果。
   </div>
@@ -192,13 +193,36 @@
   <!-- 第 1 步：导入 -->
   <section id="s1">
     <div class="card">
-      <h1>第 1 步 · 导入文献<span class="demo-tag">演示数据</span></h1>
-      <p class="sub">四种方式任选其一或组合使用。单批 1–100 篇；≤4 篇提示「文献过少」；&gt;100 篇拒绝并提示分批；重复文献自动去重；扫描件标记跳过。</p>
+      <h1>第 1 步 · 导入文献<span class="demo-tag" id="step1Tag">演示数据</span></h1>
+      <p class="sub">四种方式任选其一或组合使用。单批 1–100 篇；≤4 篇提示「文献过少」；&gt;100 篇拒绝并提示分批；重复文献自动去重；扫描件标记跳过。填 Key 后可用第 ⑤ 种真实模式（粘贴全文文本／题录）。</p>
+
+      <!-- BYOK 配置：Key 仅存 JS 内存变量，绝不写 localStorage/sessionStorage/cookie -->
+      <div class="card" id="llmCfgCard" style="background:var(--surface2);box-shadow:none;margin-bottom:12px;">
+        <h2 style="font-size:14px;margin:0 0 6px;">LLM 配置（BYOK · 浏览器直连）<span class="chip" id="cfgModeChip">演示模式</span></h2>
+        <div class="notice" style="background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-ink);">
+          平台二选一（DeepSeek / OpenAI），Key <b>仅存浏览器内存变量</b>，刷新即失效；不写 localStorage/sessionStorage/cookie，不进报告。
+          未填 Key＝完全保持演示模式（演示数据、只登记清单不解析正文）；填 Key 后切真实模式，<b>粘贴的全文/摘要文本将直接发送至你配置的 API</b>（无第三方中转）。请确认信任该服务。
+        </div>
+        <div class="row" style="align-items:center;gap:16px;flex-wrap:wrap;">
+          <label style="font-size:12px;color:var(--ink2);">平台：</label>
+          <label style="font-size:13px;"><input type="radio" name="llmProvider" id="provDs" value="deepseek" checked> DeepSeek</label>
+          <label style="font-size:13px;"><input type="radio" name="llmProvider" id="provOa" value="openai"> OpenAI</label>
+          <label style="font-size:12px;color:var(--ink2);">模型：</label><input type="text" id="llmModel" style="width:170px;" placeholder="留空用默认模型">
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <label style="min-width:78px;font-size:12px;color:var(--ink2);">API Key</label>
+          <input type="password" id="llmKey" autocomplete="off" style="flex:1;" placeholder="sk-...（仅存内存；留空并保存＝清除 Key，回演示模式）">
+          <button class="btn small primary" id="btnCfgSave" title="保存 Key 到当前页面内存，刷新即失效">保存并切换</button>
+        </div>
+        <p class="hint" id="cfgHint" style="margin:6px 0 0;">当前未配置 Key：演示模式，零外发。真实模式下浏览器 fetch 直连所选平台 /chat/completions；失败将明确提示并降级回演示数据。</p>
+      </div>
+
       <div class="tabs" id="importTabs">
         <div class="tab on" data-t="pdf" title="切换到：上传 PDF（仅登记清单）">① 上传 PDF</div>
         <div class="tab" data-t="folder" title="切换到：选择文件夹（仅登记 PDF 清单）">② 选择文件夹</div>
         <div class="tab" data-t="cit" title="切换到：粘贴题录（演示解析）">③ 粘贴题录</div>
         <div class="tab" data-t="kw" title="切换到：关键词检索（演示结果选择页）">④ 关键词检索</div>
+        <div class="tab" data-t="text" id="tabText" title="真实模式：粘贴文献全文/摘要文本与题录（需先配置 Key）">⑤ 真实模式 · 粘贴文本</div>
       </div>
 
       <div class="panel" id="panel-pdf">
@@ -248,6 +272,22 @@
           </div>
           <p class="hint" id="kwNote" style="margin:6px 0 0;">结果选择页：默认相关度排序 · 返回上限 50 条 · 支持年份/语言/开放获取过滤 · 全选/反选 · 自动去重 · 超 100 篇提示分批。</p>
           <table id="kwTable" style="margin-top:8px;"></table>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="panel-text">
+        <p class="hint" style="color:var(--warn-ink);"><b>真实模式（需先配置 Key）：</b>公网版请<b>粘贴文献全文/摘要文本</b>，浏览器端不解析 PDF（本地版支持 PDF 全文解析）。粘贴文本将直接发往你配置的 DeepSeek/OpenAI API；每条 gap 的 quote 必须逐字来自这些文本，否则丢弃。</p>
+        <p class="hint" style="margin:6px 0;"><b>A · 粘贴全文/摘要文本</b>：每篇以一行 <code>### 标题</code> 开头，随后为该篇全文或摘要；多篇之间照此格式连续粘贴（最多 100 篇）。</p>
+        <textarea id="textInput" style="min-height:150px;" placeholder="### 文献标题一&#10;这里粘贴第一篇的全文或摘要文本……&#10;&#10;### 文献标题二&#10;这里粘贴第二篇的全文或摘要文本……"></textarea>
+        <div class="row" style="margin:6px 0 12px;">
+          <button class="btn primary" id="btnParseText" title="解析为真实文献（需已配置 Key）">解析粘贴文本为文献</button>
+          <span class="hint" id="textHint">未配置 Key：请先在上方配置 Key；本面板仅在真实模式可用。</span>
+        </div>
+        <p class="hint" style="margin:6px 0;"><b>B · 题录清单（仅元数据，无全文证据）</b>：每行一条标题/DOI；可登记清单，但<b>不参与缺口证据</b>（PRD §6.5）。</p>
+        <textarea id="realCitInput" style="min-height:84px;" placeholder="每行一条题录，例如：&#10;基于BIM的装配式建筑施工质量管控研究&#10;Digital transformation and project performance"></textarea>
+        <div class="row" style="margin-top:6px;">
+          <button class="btn" id="btnParseRealCit" title="将题录加入清单（仅元数据）">加入题录清单</button>
+          <span class="hint">题录仅作清单；如需缺口证据，请用上方 A 粘贴全文。</span>
         </div>
       </div>
     </div>
@@ -385,7 +425,7 @@
 </main>
 
 <div class="footer-note">
-  <span>交互原型 v0.5 · 演示数据：未解析自备文件正文。</span>
+  <span>交互原型 v0.6 · 依据 04-PRD v0.7 · BYOK 双模式：默认演示，填 Key 后真实模式（粘贴文本直连 API）。</span>
   <span>范围声明：所有结论仅限本批文献，不代表领域全局。</span>
   <span>依据：04-PRD v0.6（已确认） · 风格：shadcn 极简现代。</span>
 </div>
@@ -411,7 +451,7 @@
 <!-- 报告弹窗 -->
 <div class="modal-bg" id="repModal">
   <div class="modal">
-    <h3>分析报告（演示 · 按 PRD §6.9 模板）</h3>
+    <h3>分析报告（按 PRD §6.9 模板 · 演示/真实随模式标注）</h3>
     <div id="repBody" style="font-size:13px; line-height:1.75;"></div>
     <div class="row" style="justify-content:flex-end;">
       <button class="btn" id="repCopyMd" title="复制 Markdown 全文到剪贴板">复制 Markdown</button>
@@ -505,8 +545,37 @@ const REFUSE = '本批文献中没有支持该问题的依据';
 
 /* ============ 状态 ============ */
 let state = { step:1, maxStep:1, docs:[], quickMode:false, chat:[], selTopic:null, selGap:null,
-  failed:false, paused:false, analyzed:false, dirty:false, coverage:null, kwHits:[], chatText:null };
-const $ = id => document.getElementById(id);
+  failed:false, paused:false, analyzed:false, dirty:false, coverage:null, kwHits:[], chatText:null,
+  /* BYOK：Key 仅存此 JS 内存对象，刷新即失效；绝不写 localStorage/sessionStorage/cookie */
+  llm:{ provider:'deepseek', apiKey:'', baseUrl:'', model:'', connected:false },
+  realAnalysis:null, degraded:false, lastError:'' };
+const LLM_PRESETS = {
+  deepseek:{ baseUrl:'https://api.deepseek.com/v1', model:'deepseek-chat', label:'DeepSeek' },
+  openai:{ baseUrl:'https://api.openai.com/v1', model:'gpt-4o-mini', label:'OpenAI' },
+};
+const $= id => document.getElementById(id);
+const DEMO_BANNER_HTML = $('demoBanner') ? $('demoBanner').innerHTML : '';
+function maskKey(k){ k=String(k||''); if(!k) return ''; return (k.startsWith('sk-')?'sk-****':'****')+k.slice(-4); }
+function setModeUI(){
+  const on=state.llm.connected, p=LLM_PRESETS[state.llm.provider];
+  $('modeTag').textContent = on ? ('真实模式 · '+p.label+' '+(state.llm.model||p.model)) : '演示模式（未接 LLM）';
+  $('cfgModeChip').textContent = on ? '真实模式' : '演示模式';
+  $('step1Tag').textContent = on ? '真实模式 · 粘贴文本' : '演示数据';
+  $('tabText').classList.toggle('hidden', false); // 面板始终可见，未配置 Key 时给出提示
+  $('textHint').textContent = on
+    ? '已配置 '+(state.llm.model||p.model)+'：粘贴文本将直连 '+p.label+' API；quote 逐字校验。'
+    : '未配置 Key：请先在上方配置 Key；本面板仅在真实模式可用。';
+  $('demoBanner').innerHTML = on
+    ? '<b>真实模式 · 隐私提示：</b>粘贴的文献全文/摘要将<b>直接发送至你配置的 '+p.label+' API</b>（'+esc(state.llm.baseUrl)+'），不经任何中转；Key 仅存浏览器内存（'+maskKey(state.llm.apiKey)+'），刷新即失效，不写本地存储、不进报告。范围＝本批文献，不代表领域全局。'+
+      (state.degraded?'<b style="color:var(--danger);"> LLM 不可用，当前为演示数据（'+esc(trunc(state.lastError||'',100))+'）。</b>':'')
+    : DEMO_BANNER_HTML;
+  if(on && $('llmModel') && !$('llmModel').value.trim()) $('llmModel').value=p.model;
+}
+/* 数据访问器：真实模式用 LLM 结果，演示模式保持 v0.5 内置数据不变 */
+function docsData(){ return state.realAnalysis ? state.realAnalysis.docs : POOL; }
+function topicsData(){ return state.realAnalysis ? state.realAnalysis.topics : TOPICS; }
+function gapsData(){ return state.realAnalysis ? state.realAnalysis.gaps : GAPS; }
+function candsData(){ return state.realAnalysis ? state.realAnalysis.candidates : CANDS; }
 function toast(msg, warn){ const d=document.createElement('div'); d.className='toast'+(warn?' warn':''); d.textContent=msg; $('toastbox').appendChild(d); setTimeout(()=>d.remove(), 2800); }
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function fmtSize(n){ return n<1024? n+' B' : (n<1048576? (n/1024).toFixed(1)+' KB' : (n/1048576).toFixed(1)+' MB'); }
@@ -541,16 +610,44 @@ function goStep(n){
 $('steps').addEventListener('click', e=>{ const el=e.target.closest('.step'); if(el) goStep(+el.dataset.s); });
 $('themeBtn').addEventListener('click', ()=>{ const cur=document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', cur==='dark'?'light':'dark'); toast('已切换'+(cur==='dark'?'浅色':'深色')+'主题'); });
 
+/* ============ BYOK 配置：Key 仅存 JS 内存，刷新即失效 ============ */
+$('btnCfgSave').addEventListener('click', ()=>{
+  const prov = $('provOa').checked ? 'openai' : 'deepseek';
+  const key = $('llmKey').value.trim();
+  state.llm.provider = prov;
+  state.llm.baseUrl = LLM_PRESETS[prov].baseUrl;
+  state.llm.model = $('llmModel').value.trim() || LLM_PRESETS[prov].model;
+  state.llm.apiKey = key; // 仅内存
+  state.llm.connected = !!key;
+  state.degraded=false; state.lastError=''; state.realAnalysis=null;
+  $('llmModel').value = state.llm.model;
+  $('llmKey').value = '';
+  if(!state.llm.connected){
+    state.realAnalysis=null; state.degraded=false; state.lastError='';
+    $('cfgHint').textContent='已清除 Key，回到演示模式：零外发、演示数据；刷新页面亦无任何残留。';
+  } else {
+    $('cfgHint').textContent='已切换真实模式 · '+LLM_PRESETS[prov].label+' '+state.llm.model+'；Key（'+maskKey(key)+'）仅存浏览器内存，刷新即失效。请到 ⑤ 粘贴全文/题录。';
+  }
+  setModeUI(); markDirtyIfAnalyzed();
+  toast(state.llm.connected?'已切换真实模式（Key 仅存内存）':'已回到演示模式');
+});
+$('provDs').addEventListener('change', ()=>{ if(!$('llmModel').value.trim() || $('llmModel').value===LLM_PRESETS.openai.model) $('llmModel').value=LLM_PRESETS.deepseek.model; });
+$('provOa').addEventListener('change', ()=>{ if(!$('llmModel').value.trim() || $('llmModel').value===LLM_PRESETS.deepseek.model) $('llmModel').value=LLM_PRESETS.openai.model; });
+
 /* ============ 第 1 步：四种导入 ============ */
 const tabs=$('importTabs');
 tabs.addEventListener('click', e=>{
   const el=e.target.closest('.tab'); if(!el) return;
   tabs.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t===el));
-  ['pdf','folder','cit','kw'].forEach(t=> $('panel-'+t).classList.toggle('hidden', 'panel-'+t!=='panel-'+el.dataset.t));
+  ['pdf','folder','cit','kw','text'].forEach(t=> $('panel-'+t).classList.toggle('hidden', 'panel-'+t!=='panel-'+el.dataset.t));
 });
 
 /* 文件登记共用：label for 原生触发；change 事件只登记 File 对象的 name 与 size，绝不读取正文 */
 function registerFiles(files, input, countId, folderMode){
+  if(state.llm.connected){
+    toast('公网版真实模式请粘贴全文文本（第 ⑤ 步）；本地版支持 PDF 全文解析。PDF 在此原型中只能登记清单，无法产生证据。', true);
+    return;
+  }
   if(!files.length){
     if(folderMode) toast('文件夹内没有 PDF，无法导入（演示：仅登记 PDF 清单）', true);
     return;
@@ -659,13 +756,53 @@ $('btnAddSel').addEventListener('click', ()=>{
   renderDocs(); checkStep1(); markDirtyIfAnalyzed();
 });
 
+/* 真实模式输入：粘贴全文/摘要（可核验证据）与题录（仅元数据） */
+$('btnParseText').addEventListener('click', ()=>{
+  if(!state.llm.connected){ toast('请先在上方配置 Key，再使用真实模式', true); return; }
+  const raw=$('textInput').value||'';
+  const parts=raw.split(/^###\s*/m).map(s=>s.trim()).filter(Boolean);
+  if(!parts.length){ toast('请按「### 标题」+ 正文格式粘贴至少一篇文献', true); return; }
+  let added=0, dup=0, noText=0;
+  for(const part of parts){
+    const nl=part.indexOf('\n');
+    const title=(nl<0?part:part.slice(0,nl)).trim();
+    const text=(nl<0?'':part.slice(nl+1)).trim();
+    if(!title) continue;
+    if(state.docs.some(d=>d.t===title)){ dup++; continue; }
+    if(state.docs.length+1>100){ toast('已达单批上限 100 篇，请分批', true); break; }
+    if(text.length<20) noText++;
+    state.docs.push({ t:title, a:'（粘贴文本 · 真实模式）', y:'—', lang:/[\u4e00-\u9fff]/.test(text)?'中文':'英文',
+      src:'text', st:text.length>=20?'ok':'meta', topic:'其他', rq:'', me:'', co:'', fulltext:text, source:'llm' });
+    added++;
+  }
+  $('textInput').value='';
+  toast('真实模式已解析 '+added+' 篇'+(dup?'，去重忽略 '+dup+' 篇':'')+(noText?'；'+noText+' 篇文本过短，标为仅元数据':'')+'；全文仅存本页内存并直连 API');
+  renderDocs(); checkStep1(); markDirtyIfAnalyzed();
+});
+$('btnParseRealCit').addEventListener('click', ()=>{
+  if(!state.llm.connected){ toast('请先在上方配置 Key，再使用真实模式', true); return; }
+  const lines=($('realCitInput').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){ toast('请至少输入一条题录', true); return; }
+  let added=0, dup=0;
+  for(const line of lines){
+    if(state.docs.some(d=>d.t===line)){ dup++; continue; }
+    if(state.docs.length+1>100){ toast('已达单批上限 100 篇，请分批', true); break; }
+    state.docs.push({ t:line, a:'（题录 · 真实模式）', y:'—', lang:/[\u4e00-\u9fff]/.test(line)?'中文':'英文',
+      src:'rcit', st:'meta', topic:'其他', rq:'', me:'', co:'', fulltext:'', source:'llm' });
+    added++;
+  }
+  $('realCitInput').value='';
+  toast('已加入 '+added+' 条题录（仅元数据，无全文证据）'+(dup?'；去重忽略 '+dup+' 条':''));
+  renderDocs(); checkStep1(); markDirtyIfAnalyzed();
+});
+
 /* 清单与边界 */
 function renderDocs(){
   $('docN').textContent=state.docs.length;
   $('docListEmpty').classList.toggle('hidden', state.docs.length>0);
   const tb=$('docTable'); tb.classList.toggle('hidden', !state.docs.length);
   tb.innerHTML='<tr><th>#</th><th>标题</th><th>作者/年份</th><th>来源</th><th>状态</th><th>操作</th></tr>'+
-    state.docs.map((d,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(d.t)+'</td><td>'+esc(d.a)+' / '+d.y+'</td><td>'+(d.src==='pdf'?'PDF 登记':d.src==='cit'?'题录':'检索')+'</td><td>'+stChip(d.st)+'</td><td><button type="button" class="btn small ghost" data-del="'+i+'" title="从清单移除该篇">移除</button></td></tr>').join('');
+    state.docs.map((d,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(d.t)+'</td><td>'+esc(d.a)+' / '+d.y+'</td><td>'+(d.src==='pdf'?'PDF 登记':d.src==='cit'?'题录':d.src==='text'?'粘贴全文':d.src==='rcit'?'题录（真实）':'检索')+'</td><td>'+stChip(d.st)+'</td><td><button type="button" class="btn small ghost" data-del="'+i+'" title="从清单移除该篇">移除</button></td></tr>').join('');
   tb.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click', ()=>{
     state.docs.splice(+b.dataset.del,1); renderDocs(); renderFileList([]); checkStep1(); markDirtyIfAnalyzed(); toast('已从清单移除');
   }));
@@ -727,7 +864,186 @@ $('btnStart').addEventListener('click', ()=>{
   state.quickMode=false; startAnalysis();
 });
 
-/* ============ 第 3 步：分阶段分析、失败重试、断点恢复 ============ */
+/* ============ BYOK 浏览器直连 LLM（OpenAI 兼容 /chat/completions；Key 仅内存） ============ */
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+const LLM_SYSTEM = '你是工程管理领域的文献分析助手。只依据用户提供的本批文献文本作答，中文输出，不得编造文献、引用或数据；'+
+  '所有引文必须逐字来自提供文本。严格只输出一个合法 JSON 对象，不要输出解释文字或 Markdown 代码块。';
+function llmUser(instruction, payload){ return LLM_SYSTEM+'\n\n任务：'+instruction+'\n\n输入数据（JSON）：\n'+JSON.stringify(payload); }
+function trunc(s,n){ s=String(s==null?'':s).trim(); return s.length>n?s.slice(0,n)+'…':s; }
+function parseJsonLoose(s){
+  let t=String(s||'').trim();
+  if(/^```/.test(t)) t=t.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
+  const a=t.indexOf('{'), b=t.lastIndexOf('}');
+  if(a>=0&&b>a) t=t.slice(a,b+1);
+  return JSON.parse(t);
+}
+async function llmFetch(messages, opts){
+  opts=opts||{};
+  if(!state.llm.connected) throw new Error('未配置 Key，无法调用 LLM');
+  const preset=LLM_PRESETS[state.llm.provider];
+  const base=String(state.llm.baseUrl||'').replace(/\/+$/,'');
+  const url=/\/chat\/completions$/.test(base)?base:base+'/chat/completions';
+  const body=JSON.stringify({model:state.llm.model, messages, response_format:{type:'json_object'}, temperature:0.2});
+  let last;
+  for(let attempt=0;attempt<=2;attempt++){
+    const ac=new AbortController(); const to=setTimeout(()=>ac.abort(),30000);
+    let res;
+    try{
+      res=await fetch(url,{method:'POST',headers:{'Authorization':'Bearer '+state.llm.apiKey,'Content-Type':'application/json'},body,signal:ac.signal});
+    }catch(e){ clearTimeout(to); throw new Error('网络/CORS 失败：'+(e.name==='AbortError'?'30 秒超时':e.message)+'（请确认 '+preset.label+' 允许当前页面 Origin）'); }
+    clearTimeout(to);
+    if(res.status===401||res.status===403) throw new Error('API Key 无效或无权限（HTTP '+res.status+'），请检查平台与 Key');
+    if(res.status===429||res.status>=500){ last=new Error(res.status===429?'LLM 请求被限流（HTTP 429）':'LLM 服务暂时不可用（HTTP '+res.status+'）'); if(attempt<2){ await wait(600*(attempt+1)); continue; } throw last; }
+    if(!res.ok) throw new Error('LLM 请求失败（HTTP '+res.status+'）');
+    let data; try{ data=await res.json(); }catch(e){ throw new Error('LLM 返回非 JSON'); }
+    const content=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+    if(!content) throw new Error('LLM 返回空内容');
+    if(!opts.json) return content;
+    try{ return parseJsonLoose(content); }catch(e){ throw new Error('LLM 返回非 JSON（无法解析结构化结果）'); }
+  }
+  throw last||new Error('LLM 调用失败');
+}
+function realSentences(text){
+  return String(text||'').split(/(?<=[。！？!?；;])|(?<=\.)\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>=12);
+}
+const RE_CUE = /有待(进一步)?研究|尚缺乏|尚未(有|见)|缺乏|不足|仍不清楚|鲜有|未涉及|需要进一步|值得进一步|仍存在局限|remains? unknown|lacking|lack of|underexplored|future (research|work)|limited (evidence|studies)|still unclear/i;
+function realLocate(doc, idx){
+  const before=(doc.fulltext||'').slice(0,idx);
+  const para=before.split(/\n{2,}/).length;
+  return '粘贴文本 · 第 '+para+' 段 · 第 '+idx+' 字符';
+}
+function setStage(i, cls, detail){
+  const el=$('st'+i); if(!el) return;
+  el.className='stage '+cls;
+  el.querySelector('.ic').textContent=cls==='ok'?'✓':(cls==='doing'?'…':(cls==='fail'?'✗':'·'));
+  el.querySelector('.desc').textContent=detail;
+  if(cls==='ok') el.querySelector('.bar i').style.width='100%';
+  if(cls==='doing') el.querySelector('.bar i').style.width='35%';
+}
+
+/* 真实模式五阶段：速读/聚类/缺口/选题用 LLM；证据 quote 逐字校验，失败降级演示数据 */
+async function runRealAnalysis(){
+  const usable=state.docs.map((d,i)=>({d,i})).filter(x=>x.d.fulltext&&x.d.st==='ok');
+  const out={ docs:[], topics:[], gaps:[], candidates:[], channel:'llm', provider:state.llm.provider,
+    model:state.llm.model, warnings:[], notes:'' };
+  const fail=(msg)=>{
+    state.realAnalysis=null; state.degraded=true; state.lastError=msg;
+    setModeUI();
+    out.warnings.push('LLM 不可用，当前为演示数据：'+msg);
+    toast('LLM 不可用，当前为演示数据（'+msg+'）', true);
+  };
+  try{
+    if(!usable.length) throw new Error('没有可用全文文本：请到第 ⑤ 步粘贴全文/摘要（题录仅元数据，不产生证据）');
+    setStage(0,'doing','解析中…');
+    await wait(200);
+    out.docs=state.docs.map((d,i)=>({ t:d.t, a:d.a||'—', y:d.y||'—', lang:(d.lang==='zh'||d.lang==='中文')?'zh':'en',
+      topic:'其他', rq:'未提及', me:'未提及', co:'未提及', fulltext:d.fulltext||'', docIndex:i+1, source:'llm' }));
+    setStage(0,'ok','解析 '+state.docs.length+' 篇（粘贴文本，本地无外发）');
+
+    // 阶段 2：速读（每批 5 篇）
+    setStage(1,'doing','LLM 速读中…');
+    for(let s=0;s<usable.length;s+=5){
+      const group=usable.slice(s,s+5);
+      const payload=group.map(x=>({idx:x.i+1,title:x.d.t,text:trunc(x.d.fulltext,3000)}));
+      const data=await llmFetch([{role:'user',content:llmUser(
+        '为每篇文献生成中文速读卡片：research_question/method/conclusion，各不超过100字，未提及填「未提及」。'+
+        '只输出 JSON：{"cards":[{"idx":1,"research_question":"...","method":"...","conclusion":"..."}]}',payload)}],{json:true});
+      const cards=Array.isArray(data.cards)?data.cards:[];
+      for(const x of group){
+        const c=cards.find(y=>Number(y&&y.idx)===x.i+1)||{};
+        const o=out.docs[x.i];
+        o.rq=trunc(c.research_question||x.d.t,100)||'未提及';
+        o.me=trunc(c.method||'未提及',100)||'未提及';
+        o.co=trunc(c.conclusion||'未提及',100)||'未提及';
+      }
+    }
+    setStage(1,'ok','生成 '+out.docs.length+' 张三字段速读卡片（LLM 分析）');
+
+    // 阶段 3：聚类
+    setStage(2,'doing','LLM 聚类中…');
+    const tdata=await llmFetch([{role:'user',content:llmUser(
+      '对本批文献做主题聚类：输出 3–8 个中文可解释主题，每个含 name、kw（关键词字符串）、docs（1-based 文献序号，严格取自输入，最多每篇 2 个主题）。'+
+      '只输出 JSON：{"topics":[{"name":"...","kw":"...","docs":[1,2]}]}',
+      out.docs.map(d=>({idx:d.docIndex,title:d.t,snippet:trunc(d.fulltext,700)})))}],{json:true});
+    const rawTopics=Array.isArray(tdata.topics)?tdata.topics:[];
+    if(!rawTopics.length) throw new Error('LLM 未返回主题');
+    const seen=new Map(), topics=[];
+    for(const t of rawTopics.slice(0,8)){
+      const ids=(Array.isArray(t.docs)?t.docs:[]).map(Number).filter(n=>n>=1&&n<=out.docs.length)
+        .filter(n=>{const c=seen.get(n)||0;if(c>=2)return false;seen.set(n,c+1);return true;});
+      if(!ids.length) continue;
+      topics.push({name:trunc(t.name||'其他',24),docs:ids.length,
+        heat:Math.round(ids.length/Math.max(1,state.docs.length)*100),kw:trunc(t.kw||'—',60),indices:ids});
+    }
+    if(!topics.length) throw new Error('LLM 主题未匹配到有效文献');
+    out.topics=topics;
+    out.docs.forEach(d=>{ const t=topics.find(x=>x.indices.includes(d.docIndex)); if(t) d.topic=t.name; });
+    setStage(2,'ok','识别 '+topics.length+' 个中文主题（LLM 分析）');
+
+    // 阶段 4：缺口（证据链硬约束）
+    setStage(3,'doing','LLM 缺口识别 + 证据逐字校验…');
+    const pool=[];
+    for(const x of usable){
+      const ss=realSentences(x.d.fulltext);
+      const cued=ss.filter(s=>RE_CUE.test(s)&&s.length>=20).slice(0,8);
+      const rest=ss.filter(s=>!RE_CUE.test(s)&&s.length>=25).slice(0,4);
+      for(const s of cued.concat(rest)) pool.push({idx:x.i+1,quote:s});
+      if(pool.length>=150) break;
+    }
+    if(!pool.length) throw new Error('粘贴文本中无可抽取缺口的证据句');
+    const gdata=await llmFetch([{role:'user',content:llmUser(
+      '识别本批文献范围内的研究缺口（最多10条，禁止凑数）。type 限「方法学/理论/应用/跨学科/证据不足」；mode 为「显式/隐式」；conf 为「高/中/低」；'+
+      'quote 必须逐字复制 evidence_pool 中的 quote，idx 必须取自对应条目，不得改写或编造。'+
+      '只输出 JSON：{"gaps":[{"type":"...","mode":"...","conf":"...","claim":"...","warrant":"...","idx":1,"quote":"..."}]}',
+      {evidence_pool:pool,range_notice:'仅本批文献'})}],{json:true});
+    const gaps=[], confRank={高:3,中:2,低:1}; let dropped=0;
+    for(const g of (Array.isArray(gdata.gaps)?gdata.gaps:[]).slice(0,20)){
+      const q=String(g.quote||'').trim(), idx=Number(g.idx);
+      const src=out.docs.find(d=>d.docIndex===idx);
+      const off=src&&src.fulltext?src.fulltext.indexOf(q):-1;
+      if(off<0||q.length<10){ dropped++; continue; }
+      const doc=state.docs[idx-1];
+      gaps.push({ id:gaps.length+1, type:['方法学','理论','应用','跨学科','证据不足'].includes(g.type)?g.type:'证据不足',
+        mode:g.mode==='隐式'?'隐式':'显式', conf:['高','中','低'].includes(g.conf)?g.conf:'低',
+        claim:trunc(g.claim||'本批文献存在研究缺口',140), warrant:trunc(g.warrant||'依据所列原文片段推断',240),
+        ev:{doc:doc.t,pos:realLocate(doc,off),lang:/[\u4e00-\u9fff]/.test(q)?'中文原文':'英文原文',quote:q,
+          check:'✓ 已核验：quote 为粘贴文本的逐字子串，偏移按实际文本重算（char_offset='+off+'）'},
+        docs:[idx], note:'' });
+    }
+    if(dropped) out.warnings.push('LLM 证据未核验：丢弃 '+dropped+' 条未通过逐字子串校验的引用');
+    gaps.sort((a,b)=>confRank[b.conf]-confRank[a.conf]);
+    out.gaps=gaps.slice(0,10);
+    setStage(3,'ok','识别 '+out.gaps.length+' 条缺口（LLM 分析；逐字校验'+(dropped?'，丢弃 '+dropped+' 条未核验引用':'')+'）');
+
+    // 阶段 5：候选选题
+    setStage(4,'doing','LLM 选题生成中…');
+    const usableGaps=out.gaps.filter(g=>g.conf==='高'||g.conf==='中');
+    if(usableGaps.length){
+      const cdata=await llmFetch([{role:'user',content:llmUser(
+        '基于缺口生成 3–5 个候选选题（缺口不足可更少，禁止凑数）。每个含 title、gap_id（严格取自输入）、novelty、feas（含【假设】）。'+
+        '只输出 JSON：{"candidates":[{"title":"...","gap_id":1,"novelty":"...","feas":"..."}]}',
+        {gaps:usableGaps.map(g=>({id:g.id,claim:g.claim,warrant:g.warrant,evidence:g.ev.quote})),batch_size:state.docs.length})}],{json:true});
+      const cands=[];
+      for(const c of (Array.isArray(cdata.candidates)?cdata.candidates:[]).slice(0,5)){
+        const g=usableGaps.find(x=>x.id===Number(c.gap_id))||usableGaps[cands.length];
+        if(!g) continue;
+        cands.push({id:cands.length+1,t:trunc(c.title||g.claim,90),gaps:[g.id],
+          novelty:trunc(c.novelty||'相对本批文献，该方向仅有 '+g.docs.length+' 篇提供缺口线索',300),
+          feas:'【假设】'+trunc(c.feas||'研究周期默认 6 个月；数据可得性默认可获得；方法默认不限定',300),docs:g.docs.slice()});
+      }
+      out.candidates=cands;
+    }
+    setStage(4,'ok','生成 '+out.candidates.length+' 个候选选题（LLM 分析；禁止凑数）');
+    state.realAnalysis=out; state.degraded=false; state.lastError='';
+    finishAnalysis();
+  }catch(e){
+    fail(e.message||String(e));
+    setStage(3,'fail','LLM 失败：'+trunc(e.message||'',80));
+    for(let k=4;k>=0;k--) if($('st'+k)&&$('st'+k).classList.contains('doing')) setStage(k,'fail','LLM 不可用，已降级演示数据');
+    finishAnalysis();
+  }
+}
+
 const STAGES=['全文解析与分块','文献速读摘要','主题聚类与热点','研究缺口识别','选题生成与论证'];
 let timer=null, failFlag=false, curStage=0;
 function startAnalysis(){
@@ -739,8 +1055,11 @@ function startAnalysis(){
   $('btnResume').classList.remove('hidden'); $('btnResume').disabled=true; $('btnResume').title='当前无中断，暂不可用';
   $('btnViewResult').classList.add('hidden');
   $('btnSimFail').classList.remove('hidden'); $('btnInterrupt').classList.remove('hidden');
-  $('s3Hint').textContent='分析进行中…（演示：每阶段约 1 秒；已完成阶段保留）';
-  renderStageState(); runStage(0);
+  $('s3Hint').textContent=state.llm.connected
+    ? '真实模式：速读/聚类/缺口/选题调用 '+LLM_PRESETS[state.llm.provider].label+'（浏览器直连）；失败将明确提示并降级演示数据。'
+    : '分析进行中…（演示：每阶段约 1 秒；已完成阶段保留）';
+  renderStageState();
+  if(state.llm.connected) runRealAnalysis(); else runStage(0);
 }
 function renderStageState(){
   ['btnRetry','btnResume'].forEach(id=>{
@@ -795,7 +1114,10 @@ function finishAnalysis(){
   clearTimeout(timer); timer=null;
   $('btnSimFail').classList.add('hidden'); $('btnInterrupt').classList.add('hidden');
   $('btnRetry').classList.add('hidden'); $('btnResume').classList.add('hidden');
-  $('s3Hint').textContent='分析完成 ✓（演示结果）。点击「查看结果」或顶部第 4 步进入结果页。';
+  $('s3Hint').textContent=state.realAnalysis
+    ? '分析完成 ✓（LLM 真实结果 · '+LLM_PRESETS[state.llm.provider].label+' '+(state.realAnalysis.model||'')+'）。点击「查看结果」。'
+    : (state.degraded ? '分析完成，但 LLM 不可用：当前为演示数据（'+trunc(state.lastError,90)+'）。点击「查看结果」。'
+      : '分析完成 ✓（演示结果）。点击「查看结果」或顶部第 4 步进入结果页。');
   state.maxStep=4; paintSteps();
   if(!state.viewBound){ $('btnViewResult').addEventListener('click', ()=> goStep(4)); state.viewBound=true; }
   $('btnViewResult').classList.remove('hidden');
@@ -808,16 +1130,20 @@ function renderResults(){
     skip=state.docs.filter(d=>d.st==='skip').length, reg=state.docs.filter(d=>d.st==='registered').length,
     ok=Math.max(0,total-meta-skip-reg), rate=total?Math.round(ok/total*100):0;
   state.coverage={total,ok,meta,skip,reg,rate};
-  $('covBanner').innerHTML='<div class="warn-banner">📋 文献覆盖（演示）：'+total+' 篇中 '+ok+' 篇解析成功、'+meta+' 篇仅元数据、'+skip+' 篇跳过（扫描件）、'+reg+' 篇仅登记未解析正文；覆盖率 '+rate+'%。'+(rate<50?'<b> 覆盖率低于 50%，结论可信度受限，建议补传文献后重跑（PRD AC-14）。</b>':'')+'</div>';
-  let rw='<div class="warn-banner">⚠ 演示数据：未解析自备文件正文；以下速读/主题/缺口/选题/对话均为内置演示数据，不代表真实分析。</div>';
+  const real=!!state.realAnalysis;
+  $('covBanner').innerHTML='<div class="warn-banner">📋 文献覆盖'+(real?'（真实模式）':'（演示）')+'：'+total+' 篇中 '+ok+' 篇解析成功、'+meta+' 篇仅元数据、'+skip+' 篇跳过（扫描件）、'+reg+' 篇仅登记未解析正文；覆盖率 '+rate+'%。'+(rate<50?'<b> 覆盖率低于 50%，结论可信度受限，建议补传文献后重跑（PRD AC-14）。</b>':'')+'</div>';
+  let rw=real
+    ? '<div class="notice"><b>分析通道：LLM 分析（'+LLM_PRESETS[state.llm.provider].label+' '+(state.realAnalysis.model||'')+'）。</b> 全文已发送至你配置的 API；Key 仅存浏览器内存，刷新即失效。'+
+      (state.realAnalysis.warnings||[]).map(w=>'<div class="hint">⚠ '+esc(w)+'</div>').join('')+'</div>'
+    : '<div class="warn-banner">⚠ '+(state.degraded?'LLM 不可用，当前为演示数据（'+esc(state.lastError||'')+'）':'演示数据：未解析自备文件正文；以下速读/主题/缺口/选题/对话均为内置演示数据，不代表真实分析。')+'</div>';
   if(state.docs.length<=4) rw+='<div class="warn-banner">⚠ 文献较少（≤4 篇），结论置信度受限（PRD AC-10）。</div>';
   if(ok===0) rw+='<div class="warn-banner">⛔ 无可用全文文献，无法生成高置信度缺口；建议补传 PDF 后重跑（PRD §6.3/§6.6）。</div>';
   $('resultWarn').innerHTML=rw;
 
   $('topicFilter').innerHTML='<button type="button" class="tf on" data-t="" title="显示全部主题">全部</button>'+
-    TOPICS.map(t=>'<button type="button" class="tf" data-t="'+esc(t.name)+'" title="过滤为该主题文献">'+esc(t.name)+'（'+t.docs+'）</button>').join('');
+    topicsData().map(t=>'<button type="button" class="tf" data-t="'+esc(t.name)+'" title="过滤为该主题文献">'+esc(t.name)+'（'+t.docs+'）</button>').join('');
   $('topicFallback').innerHTML='<span class="hint" style="margin-right:4px;">主题列表兜底：</span>'+
-    TOPICS.map(t=>'<button type="button" class="tf" data-t="'+esc(t.name)+'" title="点击过滤该主题（标签重叠时兜底）">'+esc(t.name)+'</button>').join('');
+    topicsData().map(t=>'<button type="button" class="tf" data-t="'+esc(t.name)+'" title="点击过滤该主题（标签重叠时兜底）">'+esc(t.name)+'</button>').join('');
   renderCards(); renderBubbles(); renderGaps(); renderCands(); renderChat();
 }
 function resetTopic(){
@@ -838,10 +1164,11 @@ document.addEventListener('click', e=>{
 
 /* 板块一：速读卡片 */
 function renderCards(){
-  let docs=POOL.slice();
+  let docs=docsData().slice();
   if(state.selTopic) docs=docs.filter(d=>d.topic===state.selTopic);
   $('docCards').innerHTML=docs.map(d=>{
-    const q=d.lang==='zh'?'原文片段（演示）：“……研究结果表明，数字化转型对项目管理绩效存在显著正向影响，但作用机制尚待进一步检验。”':'原文片段（演示）："…the findings suggest a positive effect on performance, though the underlying mechanism remains unclear."';
+    const q=d.fulltext?('原文片段（'+ (state.realAnalysis?'真实模式 · 来自粘贴文本':'演示') +'）：'+trunc(d.fulltext,180))
+      :(d.lang==='zh'?'原文片段（演示）：“……研究结果表明，数字化转型对项目管理绩效存在显著正向影响，但作用机制尚待进一步检验。”':'原文片段（演示）："…the findings suggest a positive effect on performance, though the underlying mechanism remains unclear."');
     return '<div class="doc-card" data-doc="'+esc(d.t)+'"><h4 title="点击查看全部摘要与所属主题（联动④）">'+esc(d.t)+'</h4>'+
     '<p class="hint" style="margin:0 0 8px;">'+esc(d.a)+' · '+d.y+' · '+(d.lang==='zh'?'中文':'英文')+' · 主题：'+esc(d.topic)+'</p>'+
     '<div class="f3"><div><b>研究问题</b>'+esc(d.rq)+'</div><div><b>方法</b>'+esc(d.me)+'</div><div><b>结论</b>'+esc(d.co)+'</div></div>'+
@@ -853,8 +1180,8 @@ function renderCards(){
   $('docCards').querySelectorAll('[data-open], h4').forEach(b=>b.addEventListener('click', ()=> showDoc(b.closest('.doc-card').dataset.doc)));
 }
 function showDoc(title){
-  const d=POOL.find(x=>x.t===title); if(!d) return;
-  const topics=TOPICS.filter(t=>t.name===d.topic);
+  const d=docsData().find(x=>x.t===title); if(!d) return;
+  const topics=topicsData().filter(t=>t.name===d.topic);
   $('docBody').innerHTML='<p style="margin:4px 0;"><b>标题：</b>'+esc(d.t)+'</p>'+
     '<p class="kv"><b>作者/年份/语言：</b>'+esc(d.a)+' · '+d.y+' · '+(d.lang==='zh'?'中文':'英文')+'<br>'+
     '<b>研究问题：</b>'+esc(d.rq)+'<br><b>方法：</b>'+esc(d.me)+'<br><b>结论：</b>'+esc(d.co)+(d.co==='未提及'?'（字段缺失按「未提及」展示，PRD §7.5）':'')+'<br>'+
@@ -872,9 +1199,9 @@ function renderBubbles(){
   const svg=$('bubbleSvg');
   const pos=[[170,90],[420,170],[640,90],[330,235],[560,235],[760,170]];
   const rMax=52,rMin=18;
-  const dots=TOPICS.map((t,i)=>({t,x:pos[i][0],y:pos[i][1],r:rMin+(t.docs-1)*(rMax-rMin)/5}));
+  const dots=topicsData().map((t,i)=>({t,x:pos[i%pos.length][0],y:pos[i%pos.length][1],r:rMin+(Math.min(t.docs,6)-1)*(rMax-rMin)/5}));
   let s='<rect x="0" y="0" width="860" height="300" fill="var(--surface-1)"/>';
-  s+='<text x="430" y="286" text-anchor="middle" style="font-size:11px;fill:var(--muted)">主题聚类示意（演示数据 · 简化气泡图，不含拖拽/缩放/节点过滤，PRD P3）</text>';
+  s+='<text x="430" y="286" text-anchor="middle" style="font-size:11px;fill:var(--muted)">主题聚类示意（'+(state.realAnalysis?'LLM 真实结果':'演示数据')+' · 简化气泡图，不含拖拽/缩放/节点过滤，PRD P3）</text>';
   dots.forEach(d=>{
     s+='<circle class="bub" cx="'+d.x+'" cy="'+d.y+'" r="'+d.r+'" fill="'+heatColor(d.t.heat)+'" stroke="var(--surface)" stroke-width="2" data-t="'+esc(d.t.name)+'" style="cursor:pointer"><title>'+esc(d.t.name)+'：'+d.t.docs+' 篇 · 热度 '+d.t.heat+'% · 关键词：'+esc(d.t.kw)+'</title></circle>';
     s+='<circle class="bub" cx="'+d.x+'" cy="'+d.y+'" r="'+(d.r+8)+'" fill="transparent" data-t="'+esc(d.t.name)+'" style="cursor:pointer"><title>点击过滤：'+esc(d.t.name)+'</title></circle>';
@@ -889,17 +1216,18 @@ function renderBubbles(){
 
 /* 板块三：缺口清单 */
 function renderGaps(){
-  $('gapList').innerHTML=GAPS.map(g=>{
-    if(state.selTopic){ const tds=g.docs.filter(d=>POOL[d-1].topic===state.selTopic); if(!tds.length) return ''; }
+  $('gapList').innerHTML=gapsData().map(g=>{
+    if(state.selTopic){ const tds=g.docs.filter(d=>(docsData()[d-1]||{}).topic===state.selTopic); if(!tds.length) return ''; }
     const confC=g.conf==='高'?'conf-h':(g.conf==='中'?'conf-m':'conf-l');
     return '<div class="gap-card" id="gap'+g.id+'" style="border-color:'+(state.selGap===g.id?'var(--primary)':'var(--border)')+'">'+
-    '<div class="gap-head"><span class="chip">类型：'+g.type+'</span><span class="chip">gap_mode：'+g.mode+'</span><span class="'+confC+'">置信度：'+g.conf+(g.conf==='低'?'（不作为选题依据）':'')+'</span></div>'+
+    '<div class="gap-head"><span class="chip">类型：'+g.type+'</span><span class="chip">gap_mode：'+g.mode+'</span><span class="'+confC+'">置信度：'+g.conf+(g.conf==='低'?'（不作为选题依据）':'')+'</span><span class="chip">'+(state.realAnalysis?'LLM 分析':'离线规则引擎')+'</span></div>'+
+    (g.note?'<p class="hint" style="color:var(--warn-ink);">⚠ '+esc(g.note)+'</p>':'')+
     '<p style="margin:4px 0;"><b>结论：</b>'+g.claim+'</p>'+
     '<p style="margin:4px 0;color:var(--ink2);"><b>理由：</b>'+g.warrant+'</p>'+
     '<p style="margin:4px 0;"><b>依据：</b><button type="button" class="cite" data-g="'+g.id+'" title="点开核验 quote 原文定位">'+esc(g.ev.doc)+'（'+g.ev.pos+'）</button></p>'+
     '<p class="hint" style="margin:4px 0 0;">依据文献：'+g.docs.map(d=>'<button type="button" class="cite" data-d="'+d+'" title="联动：高亮该文献速读卡片">['+d+']</button>').join(' ')+'（点击高亮卡片，联动②）</p></div>';
   }).join('');
-  $('gapList').querySelectorAll('[data-g]').forEach(a=>a.addEventListener('click', ()=>{ const g=GAPS.find(x=>x.id===+a.dataset.g); showEvidence(g); highlightDocs(g.docs); }));
+  $('gapList').querySelectorAll('[data-g]').forEach(a=>a.addEventListener('click', ()=>{ const g=gapsData().find(x=>x.id===+a.dataset.g); showEvidence(g); highlightDocs(g.docs); }));
   $('gapList').querySelectorAll('[data-d]').forEach(a=>a.addEventListener('click', ()=> highlightDocs([+a.dataset.d])));
 }
 function showEvidence(g){
@@ -910,7 +1238,8 @@ function showEvidence(g){
 }
 function highlightDocs(ids){
   resetTopic();
-  const docs=POOL.filter(d=>ids.includes(POOL.indexOf(d)+1));
+  const data=docsData();
+  const docs=data.filter(d=>ids.includes(data.indexOf(d)+1));
   if(!docs.length) return;
   let n=0;
   const timerId=setInterval(()=>{
@@ -925,17 +1254,17 @@ $('evModal').addEventListener('click', e=>{ if(e.target===$('evModal')) $('evMod
 
 /* 板块四：候选选题 */
 function renderCands(){
-  $('candList').innerHTML=CANDS.map(c=>'<div class="cand-card"><h3 style="margin:0 0 6px;font-size:14px;">'+esc(c.t)+'</h3>'+
+  $('candList').innerHTML=candsData().map(c=>'<div class="cand-card"><h3 style="margin:0 0 6px;font-size:14px;">'+esc(c.t)+' <span class="chip">'+(state.realAnalysis?'LLM 分析':'离线规则引擎')+'</span></h3>'+
   '<p style="margin:4px 0;"><b>对应缺口：</b>'+c.gaps.map(g=>'<button type="button" class="cite" data-gjump="'+g+'" title="跳转并高亮缺口 '+g+'">缺口 '+g+'</button>').join('、')+'（点击跳转，联动③）</p>'+
   '<p style="margin:4px 0;color:var(--ink2);"><b>新颖性论证（相对本批文献）：</b>'+c.novelty+'</p>'+
   '<p style="margin:4px 0;color:var(--ink2);"><b>可行性假设：</b>'+c.feas+'</p>'+
-  '<p class="hint" style="margin:4px 0;"><b>依据文献：</b>'+c.docs.map(d=>'<button type="button" class="cite" data-d="'+d+'" title="展示该文献摘要（联动④）">['+d+'] '+esc(POOL[d-1].t.slice(0,18))+'…</button>').join('　')+'</p></div>').join('');
+  '<p class="hint" style="margin:4px 0;"><b>依据文献：</b>'+c.docs.map(d=>'<button type="button" class="cite" data-d="'+d+'" title="展示该文献摘要（联动④）">['+d+'] '+esc(((docsData()[d-1]||{}).t||'—').slice(0,18))+'…</button>').join('　')+'</p></div>').join('');
   $('candList').querySelectorAll('[data-gjump]').forEach(a=>a.addEventListener('click', ()=>{
     const g=+a.dataset.gjump; state.selGap=g; renderGaps();
     const el=document.getElementById('gap'+g); if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
     toast('联动③：已跳转并高亮缺口 '+g+'，依据文献列表见该条目');
   }));
-  $('candList').querySelectorAll('[data-d]').forEach(a=>a.addEventListener('click', ()=> showDoc(POOL[+a.dataset.d-1].t)));
+  $('candList').querySelectorAll('[data-d]').forEach(a=>a.addEventListener('click', ()=> showDoc((docsData()[+a.dataset.d-1]||{}).t)));
 }
 
 /* 对话追问 */
@@ -944,24 +1273,62 @@ function renderChat(){
   $('chatBox').innerHTML='<div class="msg bot"><div class="who">助手 · 开场</div><div class="bubble">你好，我已读完本批演示文献。回答仅基于本批文献，无依据时我会明确拒答。可点上方预置问题，也可自由提问（历史保留最近 10 轮）。</div></div>';
   state.chat=[];
 }
-function ask(q){
+function trimChat(){
+  const box=$('chatBox');
+  if(box.querySelectorAll('.msg').length>21){
+    const msgs=box.querySelectorAll('.msg'); msgs[0].remove(); msgs[1].remove();
+    toast('对话历史仅保留最近 10 轮（PRD §6.8）');
+  }
+}
+async function ask(q){
   addMsg('user', q);
   const hit=CHAT_QA.find(x=>x.keys.some(k=>q.includes(k)));
-  setTimeout(()=>{
-    if(hit) addMsg('bot', hit.a, hit.refs);
-    else addMsg('bot', REFUSE+'（PRD §6.8 固定文案拒答演示）。可以试试预置问题。', []);
-    const box=$('chatBox');
-    if(box.querySelectorAll('.msg').length>21){
-      const msgs=box.querySelectorAll('.msg');
-      msgs[0].remove(); msgs[1].remove();
-      toast('对话历史仅保留最近 10 轮（PRD §6.8）');
+  if(!state.realAnalysis || !state.llm.connected){
+    setTimeout(()=>{
+      if(hit) addMsg('bot', hit.a, hit.refs);
+      else addMsg('bot', REFUSE+'（PRD §6.8 固定文案拒答演示）。可以试试预置问题。', []);
+      trimChat();
+    },550);
+    return;
+  }
+  // 真实模式：仅用本批已核验的证据句作为上下文，quote 均为原文逐字子串
+  const refs=[];
+  for(const g of state.realAnalysis.gaps){
+    const idx=g.docs[0]; if(!idx||refs.some(r=>r.idx===idx)) continue;
+    refs.push({idx, quote:g.ev.quote, doc:(docsData()[idx-1]||{}).t||'', loc:g.ev.pos});
+  }
+  const toks=new Set();
+  for(const seg of String(q).toLowerCase().match(/[\u4e00-\u9fff]+|[a-z][a-z0-9-]{2,}/g)||[]){
+    if(/[\u4e00-\u9fff]/.test(seg)){ for(let i=0;i+1<seg.length;i++) toks.add(seg.slice(i,i+2)); }
+    else toks.add(seg);
+  }
+  const relevant=refs.filter(r=>{ const t=(r.quote+' '+r.doc).toLowerCase(); let s=0; for(const k of toks) if(t.includes(k)) s++; return s>0; });
+  if(!relevant.length){ addMsg('bot', REFUSE, []); trimChat(); return; }
+  try{
+    const data=await llmFetch([{role:'user',content:llmUser(
+      '仅依据 evidence 回答用户问题，中文输出，不得编造文献或引用；引用请在 citations 中用 evidence 的 idx 标注。'+
+      '若证据不足，回答「'+REFUSE+'」。只输出 JSON：{"answer":"...","citations":[{"idx":1}]}',
+      {question:q,evidence:relevant.slice(0,8),range_notice:'仅本批文献'})}],{json:true});
+    let answer=String(data.answer||'').trim();
+    if(!answer) throw new Error('LLM 回答为空');
+    const texts=state.docs.map(d=>d.fulltext||'').join('\n');
+    answer=answer.replace(/[「"]([^」"]{12,240})[」"]/g,(m,s)=>texts.includes(s)?m:'（引文未核验，已移除）');
+    const used=[];
+    for(const c of (Array.isArray(data.citations)?data.citations:[])){
+      const n=Number(c&&(c.idx==null?c.index:c.idx));
+      if(n>=1&&n<=relevant.length&&!used.includes(n)) used.push(n);
     }
-  }, 550);
+    addMsg('bot', answer, used.length?used:[relevant[0].idx]);
+  }catch(e){
+    addMsg('bot','LLM 不可用，当前为演示数据（'+e.message+'）。'+(hit?hit.a:REFUSE), hit?hit.refs:[]);
+    toast('LLM 调用失败，已明确标注降级：'+e.message, true);
+  }
+  trimChat();
 }
 function addMsg(who, body, refs){
   const box=$('chatBox'); const d=document.createElement('div'); d.className='msg '+who;
   let refHtml='';
-  if(refs&&refs.length) refHtml='<div class="refs">依据：'+refs.map(r=>'<button type="button" class="cite" data-ref="'+r+'" title="定位该文献速读卡片">['+r+'] '+esc(POOL[r-1].t.slice(0,16))+'…</button>').join('　')+'</div>';
+  if(refs&&refs.length) refHtml='<div class="refs">依据：'+refs.map(r=>'<button type="button" class="cite" data-ref="'+r+'" title="定位该文献速读卡片">['+r+'] '+esc(((docsData()[r-1]||{}).t||'—').slice(0,16))+'…</button>').join('　')+'</div>';
   d.innerHTML='<div class="who">'+(who==='user'?'你':'助手')+'</div><div class="bubble">'+esc(body)+'</div>'+refHtml;
   box.appendChild(d); box.scrollTop=box.scrollHeight;
   state.chat.push({who,body,refs:refs||[]});
@@ -972,32 +1339,40 @@ $('btnSend').addEventListener('click', ()=>{ const q=$('chatInput').value.trim()
 $('chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('btnSend').click(); } });
 $('btnChatExport').addEventListener('click', ()=>{
   if(!state.chat.length){ toast('尚无对话内容可导出', true); return; }
-  state.chatText=state.chat.map(m=>'【'+(m.who==='user'?'你':'助手')+'】\n'+m.body+(m.refs&&m.refs.length?('\n依据：'+m.refs.map(r=>'['+r+'] '+POOL[r-1].t).join('；')):'')).join('\n\n');
+  state.chatText=state.chat.map(m=>'【'+(m.who==='user'?'你':'助手')+'】\n'+m.body+(m.refs&&m.refs.length?('\n依据：'+m.refs.map(r=>'['+r+'] '+((docsData()[r-1]||{}).t||'—')).join('；')):'')).join('\n\n');
   toast('对话已生成：将作为第 7 节附录写入报告（打开「导出报告」查看）');
 });
 
 /* 报告导出（HTML / Markdown 演示，按 PRD §6.9 模板） */
 function reportSections(){
   const cov=state.coverage||{total:14,ok:12,meta:1,skip:1,reg:0,rate:86};
+  const real=!!state.realAnalysis, D=docsData(), T=topicsData(), G=gapsData(), C=candsData();
   const md=[];
-  md.push('# 研究缺口与选题分析报告（演示）');
+  md.push('# 研究缺口与选题分析报告'+(real?'（LLM 真实模式）':'（演示）'));
   md.push('> 生成时间：'+new Date().toLocaleString()+'　|　分析范围：仅本批文献，不代表领域全局');
-  md.push('> 演示数据：未解析自备文件正文；题录/检索/分析结论均为演示数据。');
+  md.push(real
+    ? ('> 分析通道：LLM 分析（'+LLM_PRESETS[state.llm.provider].label+' '+state.realAnalysis.model+'）；全文已直连该 API，Key 仅存浏览器内存、刷新即失效，不含于本报告。'+
+       (state.realAnalysis.warnings||[]).map(w=>'\n> ⚠ '+w).join(''))
+    : ('> '+(state.degraded?'LLM 不可用，当前为演示数据（'+trunc(state.lastError||'',120)+'）；':'演示数据：')+'未解析自备文件正文；题录/检索/分析结论均为演示数据。'));
   md.push('## 1. 3 分钟看懂（摘要置顶）');
-  md.push('这批演示文献集中在工程管理数字化转型与项目管理绩效两大方向；热点为 BIM/智慧工地应用，冷门为跨学科研究。识别出 5 条本批文献范围内的研究缺口（2 高置信度、2 中、1 低），据此生成 3 个候选选题。低置信度缺口不作为选题依据。');
+  md.push(real
+    ? ('本批共 '+cov.total+' 篇（覆盖率 '+cov.rate+'%）；LLM 识别 '+T.length+' 个主题、'+G.length+' 条缺口（高 '+G.filter(g=>g.conf==='高').length+' 条）与 '+C.length+' 个候选选题。证据经逐字子串校验，低置信度缺口未作为选题依据。范围＝仅本批文献。')
+    : '这批演示文献集中在工程管理数字化转型与项目管理绩效两大方向；热点为 BIM/智慧工地应用，冷门为跨学科研究。识别出 5 条本批文献范围内的研究缺口（2 高置信度、2 中、1 低），据此生成 3 个候选选题。低置信度缺口不作为选题依据。');
   md.push('## 2. 文献覆盖清单');
   md.push('共 '+cov.total+' 篇：解析成功 '+cov.ok+' 篇、仅元数据 '+cov.meta+' 篇、跳过（扫描件）'+cov.skip+' 篇、仅登记未解析正文 '+cov.reg+' 篇；覆盖率 '+cov.rate+'%。'+(cov.rate<50?'⚠ 覆盖率低于 50%，结论可信度受限，建议补传文献后重跑。':''));
   md.push('## 3. 主题聚类与热点（含热度图例）');
-  md.push(TOPICS.map(t=>'- '+t.name+'：'+t.docs+' 篇（热度 '+t.heat+'%，热度＝主题文献数/总文献数），关键词：'+t.kw).join('\n'));
+  md.push(T.map(t=>'- '+t.name+'：'+t.docs+' 篇（热度 '+t.heat+'%，热度＝主题文献数/总文献数），关键词：'+t.kw).join('\n')||'- 未生成主题。');
   md.push('## 4. 研究缺口清单（类型 / gap_mode / confidence / 理由 / 证据）');
-  md.push(GAPS.map(g=>'- 【'+g.type+'｜'+g.mode+'｜置信度 '+g.conf+'】'+g.claim+'\n  - 理由：'+g.warrant+'\n  - 依据：'+g.ev.doc+'（'+g.ev.pos+'）'+'\n  - 引文（'+g.ev.lang.split('（')[0]+'）：'+g.ev.quote+'\n  - 校验：'+g.ev.check).join('\n'));
+  md.push(G.map(g=>'- 【'+g.type+'｜'+g.mode+'｜置信度 '+g.conf+'】'+g.claim+'\n  - 理由：'+g.warrant+'\n  - 依据：'+g.ev.doc+'（'+g.ev.pos+'）'+'\n  - 引文（'+g.ev.lang.split('（')[0]+'）：'+g.ev.quote+'\n  - 校验：'+g.ev.check+(g.note?'\n  - 提示：'+g.note:'')).join('\n')||'- 未发现可核验缺口（禁止凑数）。');
   md.push('## 5. 候选选题（对应缺口 / 新颖性 / 可行性假设 / 依据文献）');
-  md.push(CANDS.map(c=>'- '+c.t+'\n  - 对应缺口：'+c.gaps.join('、')+'\n  - 新颖性（相对本批文献）：'+c.novelty+'\n  - 可行性假设：'+c.feas+'\n  - 依据文献：'+c.docs.map(d=>'['+d+'] '+POOL[d-1].t).join('；')).join('\n'));
+  md.push(C.map(c=>'- '+c.t+'\n  - 对应缺口：'+c.gaps.join('、')+'\n  - 新颖性（相对本批文献）：'+c.novelty+'\n  - 可行性假设：'+c.feas+'\n  - 依据文献：'+c.docs.map(d=>'['+d+'] '+((D[d-1]||{}).t||'—')).join('；')).join('\n')||'- 无可信缺口，未生成选题（禁止凑数）。');
   md.push('## 6. 方法说明与局限');
-  md.push('数据源：用户导入文献清单（自备 PDF 正文未解析）；检索/补全：演示数据；模型：演示；流程：全文解析→速读→聚类→缺口→选题。局限：结论仅限本批文献范围，不代表领域全局；低置信度缺口不作选题依据；引文为演示片段（正式版须经 AC-1 自动校验＋抽样人工核验）。');
+  md.push('数据源：'+(real?('用户粘贴的全文/摘要文本，浏览器直连 '+LLM_PRESETS[state.llm.provider].label+'（无第三方中转）'):'用户导入文献清单（自备 PDF 正文未解析），检索/补全为演示数据')+
+    '；模型：'+(real?state.realAnalysis.model:'演示')+'；流程：全文解析→速读→聚类→缺口→选题。局限：结论仅限本批文献范围，不代表领域全局；低置信度缺口不作选题依据；'+
+    (real?'LLM 引文须经逐字子串校验，未核验引用已丢弃；真实模式公网版不解析 PDF（粘贴文本），Key 不进报告。':'引文为演示片段（正式版须经 AC-1 自动校验＋抽样人工核验）。'));
   if(state.chatText){ md.push('## 7. 对话记录（附录）'); md.push(state.chatText); }
   md.push('## 8. 生成时间与版本');
-  md.push('原型版本：prototype.html v0.5（交互原型 · 演示）　|　依据：04-PRD v0.6（已确认）');
+  md.push('原型版本：prototype.html v0.6（BYOK 双模式）　|　依据：04-PRD v0.7（已确认）　|　通道：'+(real?'LLM 分析（'+LLM_PRESETS[state.llm.provider].label+' '+state.realAnalysis.model+'）':'离线演示数据'));
   return md;
 }
 $('btnExport').addEventListener('click', ()=>{
@@ -1010,7 +1385,7 @@ $('repDownload').addEventListener('click', ()=>{
   if(!state.mdText){ toast('请先打开报告预览', true); return; }
   const html='<!DOCTYPE html><meta charset="utf-8"><title>分析报告（演示）</title><body style="font-family:system-ui,\'Microsoft YaHei\',sans-serif;max-width:760px;margin:24px auto;line-height:1.75;"><pre style="white-space:pre-wrap;">'+esc(state.mdText)+'</pre></body>';
   const blob=new Blob([html], {type:'text/html;charset=utf-8'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='分析报告_演示_v0.5.html'; a.click();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='分析报告_'+(state.realAnalysis?'真实模式_v0.6':'演示_v0.6')+'.html'; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
   toast('报告 HTML 已下载（演示，自包含离线可打开）');
 });
@@ -1022,7 +1397,7 @@ $('repClose').addEventListener('click', ()=> $('repModal').classList.remove('ope
 $('repModal').addEventListener('click', e=>{ if(e.target===$('repModal')) $('repModal').classList.remove('open'); });
 
 /* 初始化 */
-renderDocs(); renderFileList([]); checkStep1();
+renderDocs(); renderFileList([]); checkStep1(); setModeUI();
 </script>
 </body>
 </html>
