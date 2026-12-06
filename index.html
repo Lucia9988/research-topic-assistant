@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>研究选题助手 · 交互原型 v0.4（演示数据）</title>
+<title>研究选题助手 · 交互原型 v0.5（演示数据）</title>
 <style>
-  /* ===== shadcn 极简现代 · 设计令牌（v0.4 沿用 v0.2 已确认风格） ===== */
+  /* ===== shadcn 极简现代 · 设计令牌（v0.5 沿用 v0.2 已确认风格） ===== */
   :root {
     --bg:#fafafa; --surface:#ffffff; --surface2:#f4f4f5; --surface3:#e4e4e7;
     --ink:#18181b; --ink2:#52525b; --muted:#a1a1aa;
@@ -171,7 +171,7 @@
 
 <header class="top">
   <div class="topbar">
-    <div class="logo">研究选题助手 · 交互原型 v0.4<small>依据 04-PRD v0.6（已确认） · shadcn 极简现代</small></div>
+    <div class="logo">研究选题助手 · 交互原型 v0.5<small>依据 04-PRD v0.6（已确认） · shadcn 极简现代</small></div>
     <div class="steps" id="steps">
       <div class="step on" data-s="1" title="当前步骤：导入文献">1 导入</div>
       <div class="step locked" data-s="2" title="尚未解锁：请先完成第 1 步导入文献">2 确认文献</div>
@@ -193,11 +193,12 @@
   <section id="s1">
     <div class="card">
       <h1>第 1 步 · 导入文献<span class="demo-tag">演示数据</span></h1>
-      <p class="sub">三种方式任选其一或组合使用。单批 1–100 篇；≤4 篇提示「文献过少」；&gt;100 篇拒绝并提示分批；重复文献自动去重；扫描件标记跳过。</p>
+      <p class="sub">四种方式任选其一或组合使用。单批 1–100 篇；≤4 篇提示「文献过少」；&gt;100 篇拒绝并提示分批；重复文献自动去重；扫描件标记跳过。</p>
       <div class="tabs" id="importTabs">
         <div class="tab on" data-t="pdf" title="切换到：上传 PDF（仅登记清单）">① 上传 PDF</div>
-        <div class="tab" data-t="cit" title="切换到：粘贴题录（演示解析）">② 粘贴题录</div>
-        <div class="tab" data-t="kw" title="切换到：关键词检索（演示结果选择页）">③ 关键词检索</div>
+        <div class="tab" data-t="folder" title="切换到：选择文件夹（仅登记 PDF 清单）">② 选择文件夹</div>
+        <div class="tab" data-t="cit" title="切换到：粘贴题录（演示解析）">③ 粘贴题录</div>
+        <div class="tab" data-t="kw" title="切换到：关键词检索（演示结果选择页）">④ 关键词检索</div>
       </div>
 
       <div class="panel" id="panel-pdf">
@@ -208,6 +209,16 @@
           <span class="hint" id="fileCount">尚未选择文件</span>
         </div>
         <div class="file-list" id="fileList"><span class="hint">已选文件清单：暂无。</span></div>
+      </div>
+
+      <div class="panel hidden" id="panel-folder">
+        <p class="hint">选择一个文件夹，<b>自动筛出其中的 PDF</b>（忽略非 PDF、同名同大小自动去重），<b>只登记清单、不读取正文</b>。适合一次导入几十篇论文，免去逐个点选。</p>
+        <div class="row">
+          <label class="btn" for="folderInput" title="点击选择本地文件夹（原生目录选择框）">选择文件夹（自动导入 PDF）</label>
+          <input type="file" id="folderInput" webkitdirectory directory multiple class="visually-hidden">
+          <span class="hint" id="folderCount">尚未选择文件夹</span>
+        </div>
+        <p class="hint" style="margin-top:6px;">单批 ≤100 篇、单文件 ≤50MB；文件夹内含非 PDF 会忽略并提示；空文件夹提示无法导入。原型只登记清单，正式版才真实解析正文（含扫描件本地 OCR 兜底）。</p>
       </div>
 
       <div class="panel hidden" id="panel-cit">
@@ -374,7 +385,7 @@
 </main>
 
 <div class="footer-note">
-  <span>交互原型 v0.4 · 演示数据：未解析自备文件正文。</span>
+  <span>交互原型 v0.5 · 演示数据：未解析自备文件正文。</span>
   <span>范围声明：所有结论仅限本批文献，不代表领域全局。</span>
   <span>依据：04-PRD v0.6（已确认） · 风格：shadcn 极简现代。</span>
 </div>
@@ -530,33 +541,46 @@ function goStep(n){
 $('steps').addEventListener('click', e=>{ const el=e.target.closest('.step'); if(el) goStep(+el.dataset.s); });
 $('themeBtn').addEventListener('click', ()=>{ const cur=document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', cur==='dark'?'light':'dark'); toast('已切换'+(cur==='dark'?'浅色':'深色')+'主题'); });
 
-/* ============ 第 1 步：三种导入 ============ */
+/* ============ 第 1 步：四种导入 ============ */
 const tabs=$('importTabs');
 tabs.addEventListener('click', e=>{
   const el=e.target.closest('.tab'); if(!el) return;
   tabs.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t===el));
-  ['pdf','cit','kw'].forEach(t=> $('panel-'+t).classList.toggle('hidden', 'panel-'+t!=='panel-'+el.dataset.t));
+  ['pdf','folder','cit','kw'].forEach(t=> $('panel-'+t).classList.toggle('hidden', 'panel-'+t!=='panel-'+el.dataset.t));
 });
 
-/* 文件选择：label for 原生触发；change 事件只登记 File 对象的 name 与 size，绝不读取正文 */
-$('fileInput').addEventListener('change', e=>{
-  const files=[...e.target.files];
-  if(!files.length) return;
-  const total=state.docs.length+files.length;
-  if(total>100){ toast('共 '+total+' 篇，超过单批上限 100 篇：已拒绝本次选择，请分批导入（PRD AC-10）', true); $('fileInput').value=''; renderFileList([]); return; }
+/* 文件登记共用：label for 原生触发；change 事件只登记 File 对象的 name 与 size，绝不读取正文 */
+function registerFiles(files, input, countId, folderMode){
+  if(!files.length){
+    if(folderMode) toast('文件夹内没有 PDF，无法导入（演示：仅登记 PDF 清单）', true);
+    return;
+  }
+  let pdfs=files, ignored=0;
+  if(folderMode){
+    pdfs=files.filter(f=>/\.pdf$/i.test(f.name));
+    ignored=files.length-pdfs.length;
+    if(!pdfs.length){ toast('文件夹内没有 PDF，无法导入（已忽略 '+ignored+' 个非 PDF）', true); if(input) input.value=''; return; }
+  }
+  const total=state.docs.length+pdfs.length;
+  if(total>100){ toast('共 '+total+' 篇，超过单批上限 100 篇：已拒绝本次选择，请分批导入（PRD AC-10）', true); if(input) input.value=''; renderFileList([]); return; }
   const picked=[]; let dup=0;
-  files.forEach(f=>{
+  const seen=new Set();
+  pdfs.forEach(f=>{
     const title=f.name.replace(/\.pdf$/i,'');
-    if(state.docs.some(d=>d.t===title)){ dup++; return; }
+    const key=title+'|'+f.size;
+    if(state.docs.some(d=>d.t===title) || seen.has(key)){ dup++; return; }
+    seen.add(key);
     const rec={t:title, a:'（自备文件 · 仅登记清单，未解析正文）', y:'—', lang:'未知', src:'pdf', st:'registered', size:f.size};
     state.docs.push(rec); picked.push(rec);
   });
-  $('fileInput').value='';
+  if(input) input.value='';
   renderFileList(picked);
-  $('fileCount').textContent='已选择 '+picked.length+' 个文件'+(dup?'（去重忽略 '+dup+' 个）':'');
-  toast('已登记 '+picked.length+' 个文件（仅名称与大小，不解析正文）'+(dup?'；去重忽略 '+dup+' 个':'')+(state.docs.length<=4?'；文献较少（≤4 篇），结论置信度将受限':''));
+  $(countId).textContent='已'+(folderMode?'扫描文件夹':'选择')+' '+picked.length+' 个 PDF'+(dup?'（去重忽略 '+dup+' 个）':'')+(ignored?'（忽略 '+ignored+' 个非 PDF）':'');
+  toast('已登记 '+picked.length+' 个 PDF（仅名称与大小，不解析正文）'+(ignored?'；忽略 '+ignored+' 个非 PDF':'')+(dup?'；去重忽略 '+dup+' 个':'')+(state.docs.length<=4?'；文献较少（≤4 篇），结论置信度将受限':''));
   renderDocs(); checkStep1();
-});
+}
+$('fileInput').addEventListener('change', e=>registerFiles([...e.target.files], $('fileInput'), 'fileCount', false));
+$('folderInput').addEventListener('change', e=>registerFiles([...e.target.files], $('folderInput'), 'folderCount', true));
 function renderFileList(last){
   const box=$('fileList');
   if(!state.docs.filter(d=>d.src==='pdf').length){ box.innerHTML='<span class="hint">已选文件清单：暂无。</span>'; return; }
@@ -973,7 +997,7 @@ function reportSections(){
   md.push('数据源：用户导入文献清单（自备 PDF 正文未解析）；检索/补全：演示数据；模型：演示；流程：全文解析→速读→聚类→缺口→选题。局限：结论仅限本批文献范围，不代表领域全局；低置信度缺口不作选题依据；引文为演示片段（正式版须经 AC-1 自动校验＋抽样人工核验）。');
   if(state.chatText){ md.push('## 7. 对话记录（附录）'); md.push(state.chatText); }
   md.push('## 8. 生成时间与版本');
-  md.push('原型版本：prototype.html v0.4（交互原型 · 演示）　|　依据：04-PRD v0.6（已确认）');
+  md.push('原型版本：prototype.html v0.5（交互原型 · 演示）　|　依据：04-PRD v0.6（已确认）');
   return md;
 }
 $('btnExport').addEventListener('click', ()=>{
@@ -986,7 +1010,7 @@ $('repDownload').addEventListener('click', ()=>{
   if(!state.mdText){ toast('请先打开报告预览', true); return; }
   const html='<!DOCTYPE html><meta charset="utf-8"><title>分析报告（演示）</title><body style="font-family:system-ui,\'Microsoft YaHei\',sans-serif;max-width:760px;margin:24px auto;line-height:1.75;"><pre style="white-space:pre-wrap;">'+esc(state.mdText)+'</pre></body>';
   const blob=new Blob([html], {type:'text/html;charset=utf-8'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='分析报告_演示_v0.4.html'; a.click();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='分析报告_演示_v0.5.html'; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
   toast('报告 HTML 已下载（演示，自包含离线可打开）');
 });
