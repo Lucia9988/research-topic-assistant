@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>研究选题助手 · 交互原型 v0.3（演示数据）</title>
+<title>研究选题助手 · 交互原型 v0.4（演示数据）</title>
 <style>
-  /* ===== shadcn 极简现代 · 设计令牌（v0.3 沿用 v0.2 已确认风格） ===== */
+  /* ===== shadcn 极简现代 · 设计令牌（v0.4 沿用 v0.2 已确认风格） ===== */
   :root {
     --bg:#fafafa; --surface:#ffffff; --surface2:#f4f4f5; --surface3:#e4e4e7;
     --ink:#18181b; --ink2:#52525b; --muted:#a1a1aa;
@@ -171,7 +171,7 @@
 
 <header class="top">
   <div class="topbar">
-    <div class="logo">研究选题助手 · 交互原型 v0.3<small>依据 04-PRD v0.3（已确认） · shadcn 极简现代</small></div>
+    <div class="logo">研究选题助手 · 交互原型 v0.4<small>依据 04-PRD v0.6（已确认） · shadcn 极简现代</small></div>
     <div class="steps" id="steps">
       <div class="step on" data-s="1" title="当前步骤：导入文献">1 导入</div>
       <div class="step locked" data-s="2" title="尚未解锁：请先完成第 1 步导入文献">2 确认文献</div>
@@ -193,7 +193,7 @@
   <section id="s1">
     <div class="card">
       <h1>第 1 步 · 导入文献<span class="demo-tag">演示数据</span></h1>
-      <p class="sub">三种方式任选其一或组合使用。单批 1–30 篇；≤4 篇提示「文献过少」；&gt;30 篇拒绝并提示分批；重复文献自动去重；扫描件标记跳过。</p>
+      <p class="sub">三种方式任选其一或组合使用。单批 1–100 篇；≤4 篇提示「文献过少」；&gt;100 篇拒绝并提示分批；重复文献自动去重；扫描件标记跳过。</p>
       <div class="tabs" id="importTabs">
         <div class="tab on" data-t="pdf" title="切换到：上传 PDF（仅登记清单）">① 上传 PDF</div>
         <div class="tab" data-t="cit" title="切换到：粘贴题录（演示解析）">② 粘贴题录</div>
@@ -235,7 +235,7 @@
             <button class="btn small" id="btnNone" title="反转当前勾选状态">反选</button>
             <button class="btn small primary" id="btnAddSel" title="将勾选的文献加入当前清单">加入所选（<span id="selN">0</span>）</button>
           </div>
-          <p class="hint" id="kwNote" style="margin:6px 0 0;">结果选择页：默认相关度排序 · 返回上限 50 条 · 支持年份/语言/开放获取过滤 · 全选/反选 · 自动去重 · 超 30 篇提示分批。</p>
+          <p class="hint" id="kwNote" style="margin:6px 0 0;">结果选择页：默认相关度排序 · 返回上限 50 条 · 支持年份/语言/开放获取过滤 · 全选/反选 · 自动去重 · 超 100 篇提示分批。</p>
           <table id="kwTable" style="margin-top:8px;"></table>
         </div>
       </div>
@@ -374,9 +374,9 @@
 </main>
 
 <div class="footer-note">
-  <span>交互原型 v0.3 · 演示数据：未解析自备文件正文。</span>
+  <span>交互原型 v0.4 · 演示数据：未解析自备文件正文。</span>
   <span>范围声明：所有结论仅限本批文献，不代表领域全局。</span>
-  <span>依据：04-PRD v0.3（已确认） · 风格：shadcn 极简现代。</span>
+  <span>依据：04-PRD v0.6（已确认） · 风格：shadcn 极简现代。</span>
 </div>
 
 <!-- 依据核验弹窗 -->
@@ -543,7 +543,7 @@ $('fileInput').addEventListener('change', e=>{
   const files=[...e.target.files];
   if(!files.length) return;
   const total=state.docs.length+files.length;
-  if(total>30){ toast('共 '+total+' 篇，超过单批上限 30 篇：已拒绝本次选择，请分批导入（PRD AC-10）', true); $('fileInput').value=''; renderFileList([]); return; }
+  if(total>100){ toast('共 '+total+' 篇，超过单批上限 100 篇：已拒绝本次选择，请分批导入（PRD AC-10）', true); $('fileInput').value=''; renderFileList([]); return; }
   const picked=[]; let dup=0;
   files.forEach(f=>{
     const title=f.name.replace(/\.pdf$/i,'');
@@ -569,7 +569,7 @@ function renderFileList(last){
 $('btnParseCit').addEventListener('click', ()=>{
   const lines=$('citInput').value.split('\n').map(s=>s.trim()).filter(Boolean);
   if(!lines.length){ toast('请先粘贴至少一条题录', true); return; }
-  if(state.docs.length+lines.length>30){ toast('加入后超过 30 篇上限，请减少题录或分批（PRD AC-10）', true); return; }
+  if(state.docs.length+lines.length>100){ toast('加入后超过 100 篇上限，请减少题录或分批（PRD AC-10）', true); return; }
   let added=0, dup=0, scanned=0, meta=0;
   lines.forEach(line=>{
     if(state.docs.some(d=>d.t===line)){ dup++; return; }
@@ -624,7 +624,7 @@ $('btnNone').addEventListener('click', ()=>{ document.querySelectorAll('.kwck').
 $('btnAddSel').addEventListener('click', ()=>{
   const cks=[...document.querySelectorAll('.kwck:checked')];
   if(!cks.length){ toast('请先勾选要加入的文献', true); return; }
-  if(state.docs.length+cks.length>30){ toast('加入后超过 30 篇上限，请减少勾选或分批（PRD AC-10）', true); return; }
+  if(state.docs.length+cks.length>100){ toast('加入后超过 100 篇上限，请减少勾选或分批（PRD AC-10）', true); return; }
   let added=0, dup=0;
   cks.forEach(c=>{
     const p=state.kwHits[+c.dataset.i];
@@ -649,7 +649,7 @@ function renderDocs(){
 function checkStep1(){
   const n=state.docs.length, w=$('step1Warn');
   let html='';
-  if(n>30) html='<div class="warn-banner">⚠ 当前 '+n+' 篇超过单批上限 30 篇：请分批导入。</div>';
+  if(n>100) html='<div class="warn-banner">⚠ 当前 '+n+' 篇超过单批上限 100 篇：请分批导入。</div>';
   else if(n<=4 && n>0) html='<div class="warn-banner">⚠ 当前 '+n+' 篇：文献较少（≤4 篇），分析结论的置信度将受限（PRD AC-10）。</div>';
   w.innerHTML=html;
   $('btnNext2').disabled = n===0;
@@ -973,7 +973,7 @@ function reportSections(){
   md.push('数据源：用户导入文献清单（自备 PDF 正文未解析）；检索/补全：演示数据；模型：演示；流程：全文解析→速读→聚类→缺口→选题。局限：结论仅限本批文献范围，不代表领域全局；低置信度缺口不作选题依据；引文为演示片段（正式版须经 AC-1 自动校验＋抽样人工核验）。');
   if(state.chatText){ md.push('## 7. 对话记录（附录）'); md.push(state.chatText); }
   md.push('## 8. 生成时间与版本');
-  md.push('原型版本：prototype.html v0.3（交互原型 · 演示）　|　依据：04-PRD v0.3（已确认）');
+  md.push('原型版本：prototype.html v0.4（交互原型 · 演示）　|　依据：04-PRD v0.6（已确认）');
   return md;
 }
 $('btnExport').addEventListener('click', ()=>{
@@ -986,7 +986,7 @@ $('repDownload').addEventListener('click', ()=>{
   if(!state.mdText){ toast('请先打开报告预览', true); return; }
   const html='<!DOCTYPE html><meta charset="utf-8"><title>分析报告（演示）</title><body style="font-family:system-ui,\'Microsoft YaHei\',sans-serif;max-width:760px;margin:24px auto;line-height:1.75;"><pre style="white-space:pre-wrap;">'+esc(state.mdText)+'</pre></body>';
   const blob=new Blob([html], {type:'text/html;charset=utf-8'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='分析报告_演示_v0.3.html'; a.click();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='分析报告_演示_v0.4.html'; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
   toast('报告 HTML 已下载（演示，自包含离线可打开）');
 });
