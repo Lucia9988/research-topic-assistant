@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>研究选题助手 · 交互原型 v0.3（演示数据）</title>
+<style>
+  /* ===== shadcn 极简现代 · 设计令牌（v0.3 沿用 v0.2 已确认风格） ===== */
+  :root {
+    --bg:#fafafa; --surface:#ffffff; --surface2:#f4f4f5; --surface3:#e4e4e7;
+    --ink:#18181b; --ink2:#52525b; --muted:#a1a1aa;
+    --border:#e4e4e7; --border-strong:#d4d4d8;
+    --primary:#2a78d6; --primary-ink:#ffffff; --primary-soft:rgba(42,120,214,.08);
+    --warn-bg:#fffbeb; --warn-border:#fde68a; --warn-ink:#92400e;
+    --good:#0ca30c; --danger:#e11d48; --orange:#ea580c;
+    --radius:8px; --radius-lg:10px;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.04); --shadow-md:0 4px 16px rgba(0,0,0,.10);
+    --surface-1:#ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      --bg:#09090b; --surface:#18181b; --surface2:#27272a; --surface3:#3f3f46;
+      --ink:#fafafa; --ink2:#a1a1aa; --muted:#71717a;
+      --border:#27272a; --border-strong:#3f3f46;
+      --primary:#3987e5; --primary-ink:#ffffff; --primary-soft:rgba(57,135,229,.16);
+      --warn-bg:#422006; --warn-border:#713f12; --warn-ink:#fef3c7;
+      --good:#4ade80; --danger:#fb7185; --orange:#fb923c;
+      --surface-1:#18181b;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#09090b; --surface:#18181b; --surface2:#27272a; --surface3:#3f3f46;
+    --ink:#fafafa; --ink2:#a1a1aa; --muted:#71717a;
+    --border:#27272a; --border-strong:#3f3f46;
+    --primary:#3987e5; --primary-ink:#ffffff; --primary-soft:rgba(57,135,229,.16);
+    --warn-bg:#422006; --warn-border:#713f12; --warn-ink:#fef3c7;
+    --good:#4ade80; --danger:#fb7185; --orange:#fb923c;
+    --surface-1:#18181b;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:0 0 54px; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-size:14px; line-height:1.6; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  header.top { background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:50; }
+  .topbar { display:flex; align-items:center; gap:14px; padding:12px 20px; max-width:1040px; margin:0 auto; flex-wrap:wrap; }
+  .logo { font-weight:600; font-size:14.5px; letter-spacing:-.01em; }
+  .logo small { color:var(--muted); font-weight:400; font-size:11px; display:block; margin-top:1px; }
+  .steps { display:flex; gap:6px; margin-left:auto; }
+  .step { padding:5px 13px; border-radius:999px; border:1px solid var(--border); color:var(--ink2);
+    background:var(--surface); font-size:12.5px; cursor:pointer; transition:all .15s; }
+  .step:hover:not(.locked) { border-color:var(--border-strong); }
+  .step.on { color:var(--primary-ink); background:var(--primary); border-color:var(--primary); font-weight:600; }
+  .step.done { color:var(--primary); border-color:var(--primary); background:var(--primary-soft); }
+  .step.locked { opacity:.5; cursor:not-allowed; }
+  .badge-range { font-size:11.5px; color:var(--ink2); background:var(--surface2); border:1px solid var(--border);
+    padding:3px 10px; border-radius:999px; }
+  .ghost-btn { font-size:11.5px; padding:3px 10px; border-radius:6px; border:1px solid var(--border);
+    background:var(--surface); color:var(--ink2); cursor:pointer; }
+  .ghost-btn:hover { border-color:var(--border-strong); color:var(--ink); }
+  main { margin-top:16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px; margin-bottom:16px; box-shadow:var(--shadow-sm); }
+  h1 { font-size:16.5px; font-weight:600; margin:0 0 4px; letter-spacing:-.01em; }
+  h2 { font-size:14px; font-weight:600; margin:0 0 12px; }
+  h3 { font-weight:600; }
+  .sub { color:var(--ink2); font-size:12.5px; margin:0 0 14px; }
+  .demo-tag { display:inline-block; font-size:10.5px; color:var(--ink2); background:var(--surface2);
+    border:1px solid var(--border); padding:1px 8px; border-radius:999px; margin-left:8px; vertical-align:1px; }
+  .demo-banner { border:1px solid var(--warn-border); background:var(--warn-bg); color:var(--warn-ink);
+    padding:10px 14px; border-radius:var(--radius); font-size:12.5px; margin-bottom:14px; line-height:1.5; }
+  .tabs { display:inline-flex; gap:2px; margin-bottom:14px; background:var(--surface2); border-radius:var(--radius); padding:3px; }
+  .tab { padding:6px 14px; border-radius:6px; color:var(--ink2); cursor:pointer; font-size:13px; transition:all .15s; }
+  .tab:hover { color:var(--ink); }
+  .tab.on { background:var(--surface); color:var(--ink); font-weight:500; box-shadow:var(--shadow-sm); border:1px solid var(--border); }
+  .panel { border:1px dashed var(--border-strong); border-radius:var(--radius); padding:16px; background:var(--surface); }
+  button, .btn, label.btn { font-family:inherit; cursor:pointer; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:var(--radius);
+    border:1px solid var(--border-strong); background:var(--surface); color:var(--ink); font-size:13px; font-weight:500;
+    transition:all .15s; text-decoration:none; }
+  .btn:hover:not(:disabled) { background:var(--surface2); border-color:var(--ink2); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn.primary { background:var(--primary); color:var(--primary-ink); border-color:var(--primary); font-weight:500; }
+  .btn.primary:hover:not(:disabled) { filter:brightness(1.08); background:var(--primary); }
+  .btn.ghost { border-color:transparent; background:transparent; }
+  .btn.ghost:hover:not(:disabled) { background:var(--surface2); border-color:transparent; }
+  .btn.small { padding:3px 10px; font-size:12px; border-radius:6px; }
+  .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  input[type=text], textarea, select { width:100%; padding:8px 10px; border-radius:var(--radius);
+    border:1px solid var(--border-strong); background:var(--surface); color:var(--ink); font-family:inherit; font-size:13px; }
+  input[type=text]:focus, textarea:focus, select:focus { outline:2px solid var(--primary); outline-offset:-1px; border-color:var(--primary); }
+  textarea { min-height:110px; resize:vertical; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
+  .hint { color:var(--muted); font-size:12px; }
+  .disabled-reason { color:var(--orange); font-size:11.5px; }
+  .toastbox { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:8px; align-items:center; }
+  .toast { background:var(--ink); color:var(--bg); padding:9px 16px; border-radius:var(--radius); font-size:13px;
+    box-shadow:var(--shadow-md); animation:fade .25s; max-width:460px; }
+  .toast.warn { background:var(--warn-bg); color:var(--warn-ink); border:1px solid var(--warn-border); }
+  @keyframes fade { from {opacity:0; transform:translateY(6px);} to {opacity:1;} }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--ink2); font-weight:500; font-size:12px; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:var(--surface2); }
+  .chip { display:inline-block; font-size:11px; padding:1px 9px; border-radius:999px; border:1px solid var(--border); color:var(--ink2); background:var(--surface2); }
+  .chip.ok { color:var(--good); border-color:var(--good); background:transparent; }
+  .chip.meta { color:var(--primary); border-color:var(--primary); background:var(--primary-soft); }
+  .chip.fail { color:var(--danger); border-color:var(--danger); }
+  .chip.skip { color:var(--muted); }
+  .warn-banner { border:1px solid var(--warn-border); background:var(--warn-bg); color:var(--warn-ink);
+    padding:9px 14px; border-radius:var(--radius); font-size:13px; margin-bottom:12px; }
+  .stage-list { margin:10px 0; }
+  .stage { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--radius); margin-bottom:6px;
+    background:var(--surface2); font-size:13px; border:1px solid transparent; }
+  .stage .ic { width:22px; text-align:center; font-weight:600; }
+  .stage.doing { border-color:var(--primary); background:var(--primary-soft); }
+  .stage.doing .ic { color:var(--primary); }
+  .stage.ok .ic { color:var(--good); }
+  .stage.fail { border-color:var(--danger); background:color-mix(in srgb, var(--danger) 6%, var(--surface)); }
+  .stage.fail .ic { color:var(--danger); }
+  .stage.pause { border-color:var(--orange); }
+  .stage.pause .ic { color:var(--orange); }
+  .stage .bar { flex:1; height:5px; border-radius:999px; background:var(--surface3); overflow:hidden; }
+  .stage .bar i { display:block; height:100%; background:var(--primary); width:0; transition:width .3s; border-radius:999px; }
+  .stage .desc { color:var(--muted); font-size:12px; min-width:180px; text-align:right; }
+  .grid-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
+  .doc-card { border:1px solid var(--border); border-radius:var(--radius); padding:14px; background:var(--surface); transition:all .15s; }
+  .doc-card:hover { border-color:var(--border-strong); }
+  .doc-card.hl { border-color:var(--primary); box-shadow:0 0 0 2px var(--primary-soft); }
+  .doc-card h4 { margin:0 0 6px; font-size:13px; font-weight:600; line-height:1.45; cursor:pointer; }
+  .f3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; font-size:12px; }
+  .f3 div { background:var(--surface2); border-radius:6px; padding:7px 9px; }
+  .f3 b { display:block; color:var(--ink2); font-weight:600; margin-bottom:3px; font-size:11px; }
+  .quote { border-left:3px solid var(--primary); padding:8px 12px; background:var(--surface2); border-radius:0 6px 6px 0;
+    font-size:12.5px; color:var(--ink2); margin:10px 0; }
+  .gap-card { border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:10px; background:var(--surface); }
+  .gap-head { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+  .conf-h { color:var(--good); font-weight:600; } .conf-m { color:var(--orange); font-weight:600; } .conf-l { color:var(--muted); font-weight:600; }
+  .cand-card { border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:10px; background:var(--surface); }
+  .topic-filter { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .tf { font-size:12px; padding:3px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--ink2); cursor:pointer; transition:all .15s; }
+  .tf:hover { border-color:var(--border-strong); color:var(--ink); }
+  .tf.on { background:var(--primary); color:var(--primary-ink); border-color:var(--primary); }
+  .chat-box { border:1px solid var(--border); border-radius:var(--radius); padding:14px; background:var(--bg); min-height:220px; max-height:320px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+  .msg { font-size:13px; max-width:85%; }
+  .msg .who { font-weight:600; font-size:11px; color:var(--muted); margin-bottom:3px; }
+  .msg.user { align-self:flex-end; }
+  .msg.user .who { text-align:right; color:var(--primary); }
+  .msg .bubble { padding:8px 12px; border-radius:10px; white-space:pre-wrap; }
+  .msg.bot .bubble { background:var(--surface); border:1px solid var(--border); border-top-left-radius:3px; }
+  .msg.user .bubble { background:var(--primary); color:var(--primary-ink); border-top-right-radius:3px; }
+  .msg .refs { font-size:11.5px; color:var(--muted); margin-top:4px; }
+  .cite { display:inline; background:none; border:none; padding:0; color:var(--primary); font-size:inherit;
+    font-family:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+  .cite:hover { filter:brightness(1.12); }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-start; justify-content:center; z-index:100; padding:32px 16px; overflow-y:auto; }
+  .modal-bg.open { display:flex; }
+  .modal { background:var(--surface); border:1px solid var(--border); border-radius:12px; max-width:860px; width:100%; padding:24px; box-shadow:var(--shadow-md); }
+  .modal h3 { margin:0 0 14px; font-size:15px; }
+  .kv { font-size:12px; color:var(--ink2); line-height:1.8; }
+  .kv b { color:var(--ink); }
+  .footer-note { position:fixed; bottom:0; left:0; right:0; background:var(--surface); border-top:1px solid var(--border);
+    font-size:11px; color:var(--muted); padding:7px 20px; z-index:60; display:flex; gap:16px; flex-wrap:wrap; }
+  .hidden { display:none !important; }
+  svg text { font-family:inherit; }
+  .legend-heat { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--ink2); margin-top:8px; flex-wrap:wrap; }
+  .heat-swatch { width:14px; height:14px; border-radius:50%; display:inline-block; border:1px solid var(--border); }
+  .file-list { margin-top:10px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="topbar">
+    <div class="logo">研究选题助手 · 交互原型 v0.3<small>依据 04-PRD v0.3（已确认） · shadcn 极简现代</small></div>
+    <div class="steps" id="steps">
+      <div class="step on" data-s="1" title="当前步骤：导入文献">1 导入</div>
+      <div class="step locked" data-s="2" title="尚未解锁：请先完成第 1 步导入文献">2 确认文献</div>
+      <div class="step locked" data-s="3" title="尚未解锁：请先确认文献清单并开始分析">3 分析</div>
+      <div class="step locked" data-s="4" title="尚未解锁：请先完成分析">4 结果仪表盘</div>
+    </div>
+    <span class="badge-range" title="PRD §6.6：范围声明在 UI/报告/对话中强制展示">范围＝本批文献，不代表领域全局</span>
+    <button class="ghost-btn" id="themeBtn" title="切换深浅色主题">深浅色</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 常驻显著标注：演示数据 / 不解析正文 -->
+  <div class="demo-banner" id="demoBanner">
+    <b>演示数据：未解析自备文件正文。</b>选择本地 PDF 时仅登记文件清单（文件名、大小、数量），不读取、不解析正文；题录补全、检索结果与分析结论均为演示数据，仅供流程走查，不代表真实分析结果。
+  </div>
+
+  <!-- 第 1 步：导入 -->
+  <section id="s1">
+    <div class="card">
+      <h1>第 1 步 · 导入文献<span class="demo-tag">演示数据</span></h1>
+      <p class="sub">三种方式任选其一或组合使用。单批 1–30 篇；≤4 篇提示「文献过少」；&gt;30 篇拒绝并提示分批；重复文献自动去重；扫描件标记跳过。</p>
+      <div class="tabs" id="importTabs">
+        <div class="tab on" data-t="pdf" title="切换到：上传 PDF（仅登记清单）">① 上传 PDF</div>
+        <div class="tab" data-t="cit" title="切换到：粘贴题录（演示解析）">② 粘贴题录</div>
+        <div class="tab" data-t="kw" title="切换到：关键词检索（演示结果选择页）">③ 关键词检索</div>
+      </div>
+
+      <div class="panel" id="panel-pdf">
+        <p class="hint">选择自备 PDF（可多选）。<b>原型只登记文件名与大小，不读取正文</b>；不会把文件内容发送到任何地方。正式版才在此解析元数据与摘要。</p>
+        <div class="row">
+          <label class="btn" for="fileInput" title="点击选择本地 PDF 文件（原生文件选择框）">选择 PDF 文件</label>
+          <input type="file" id="fileInput" accept=".pdf" multiple class="visually-hidden">
+          <span class="hint" id="fileCount">尚未选择文件</span>
+        </div>
+        <div class="file-list" id="fileList"><span class="hint">已选文件清单：暂无。</span></div>
+      </div>
+
+      <div class="panel hidden" id="panel-cit">
+        <p class="hint">每行一条题录（DOI 或 标题/作者）。演示规则：匹配内置词库的显示完整信息；含「扫描」字样的按扫描件跳过；其余按「未查到 → 仅元数据」处理。</p>
+        <textarea id="citInput" placeholder="示例：&#10;基于BIM的装配式建筑施工质量管控研究&#10;10.1016/j.autcon.2022.104278&#10;我自己记得的一篇论文（记不清 DOI）&#10;扫描版论文：老旧工程质量事故案例汇编"></textarea>
+        <div class="row">
+          <button class="btn primary" id="btnParseCit" title="按演示规则解析上方题录并加入清单">解析题录（演示）</button>
+          <span class="hint">解析结果为演示数据，不代表真实查新结果。</span>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="panel-kw">
+        <p class="hint">输入关键词检索（演示：内置结果库，默认按相关度排序、上限 50 条）。输入「测试零结果」可体验检索零结果提示。</p>
+        <div class="row">
+          <input type="text" id="kwInput" placeholder="如：工程管理 数字化转型">
+          <button class="btn primary" id="btnSearch" title="执行检索并打开结果选择页">检索</button>
+        </div>
+        <div id="kwResult" class="hidden" style="margin-top:12px;">
+          <div class="row" style="gap:8px;">
+            <select id="fYear" style="width:auto" title="按年份过滤检索结果"><option value="">年份不限</option><option value="after">2022 以后</option><option value="before">2020 以前</option></select>
+            <select id="fLang" style="width:auto" title="按语言过滤检索结果"><option value="">语言不限</option><option value="zh">中文</option><option value="en">英文</option></select>
+            <label style="font-size:12px;color:var(--ink2);"><input type="checkbox" id="fOA"> 仅开放获取</label>
+            <span style="margin-left:auto;"></span>
+            <button class="btn small" id="btnAll" title="勾选当前过滤结果中的全部条目">全选</button>
+            <button class="btn small" id="btnNone" title="反转当前勾选状态">反选</button>
+            <button class="btn small primary" id="btnAddSel" title="将勾选的文献加入当前清单">加入所选（<span id="selN">0</span>）</button>
+          </div>
+          <p class="hint" id="kwNote" style="margin:6px 0 0;">结果选择页：默认相关度排序 · 返回上限 50 条 · 支持年份/语言/开放获取过滤 · 全选/反选 · 自动去重 · 超 30 篇提示分批。</p>
+          <table id="kwTable" style="margin-top:8px;"></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="docListCard">
+      <h2>当前文献清单（<span id="docN">0</span> 篇）<span class="demo-tag">演示</span></h2>
+      <div id="docListEmpty" class="hint">清单为空——请先通过上方任一种方式导入文献。</div>
+      <table id="docTable" class="hidden"></table>
+      <div id="step1Warn"></div>
+      <div class="row" style="justify-content:flex-end;">
+        <span class="disabled-reason hidden" id="next2Reason">清单为空，请先导入文献（不可用）</span>
+        <button class="btn ghost" id="btnClearDocs" disabled title="清单为空时不可用">清空清单</button>
+        <button class="btn primary" id="btnNext2" disabled title="清单为空时不可用：请先导入文献">下一步：确认文献 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 2 步：确认 -->
+  <section id="s2" class="hidden">
+    <div class="card">
+      <h1>第 2 步 · 确认文献清单</h1>
+      <p class="sub">逐篇查看解析状态并剔除不相关文献（自动保存）；可选填选题约束；赶时间可跳过本步（快速模式，启用默认参数）。分析开始后可返回第 1 步补充文献。</p>
+      <div id="confirmWarn"></div>
+      <table id="confirmTable"></table>
+      <div class="card" style="background:var(--surface2); margin-top:12px; box-shadow:none;">
+        <h2>选题约束（可选填 · PRD T-19）</h2>
+        <div class="row">
+          <label style="font-size:12px; min-width:80px; color:var(--ink2);">研究周期</label>
+          <select id="cTime" style="width:auto" title="可选：研究周期约束"><option value="">未填写（默认假设：6 个月）</option><option>3 个月内</option><option>6 个月内</option><option>1 年以上</option></select>
+          <label style="font-size:12px; min-width:80px; color:var(--ink2);">数据可得性</label>
+          <select id="cData" style="width:auto" title="可选：数据可得性约束"><option value="">未填写（默认假设：数据可获取）</option><option>有现成数据</option><option>可问卷调查</option><option>难获取数据</option></select>
+          <label style="font-size:12px; min-width:80px; color:var(--ink2);">方法偏好</label>
+          <select id="cMethod" style="width:auto" title="可选：方法偏好约束"><option value="">未填写（默认假设：不限定）</option><option>偏定量</option><option>偏质性/案例</option><option>混合方法</option></select>
+        </div>
+        <p class="hint">演示：未填写的约束在候选选题的「可行性假设」中标注【假设】；已填写则按你的选择展示。</p>
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn ghost" id="btnBack1" title="返回第 1 步补充文献">← 返回上一步</button>
+        <button class="btn" id="btnQuick" title="跳过确认，使用默认参数直接开始分析">跳过本步（快速模式）</button>
+        <span class="disabled-reason hidden" id="startReason">清单为空，无法开始分析（不可用）</span>
+        <button class="btn primary" id="btnStart" disabled title="清单为空时不可用">开始分析 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 3 步：分析 -->
+  <section id="s3" class="hidden">
+    <div class="card">
+      <h1>第 3 步 · 分析</h1>
+      <p class="sub">五个子阶段依次推进、进度可见；阶段级 checkpoint，失败可重试且已完成阶段不重跑；可演示中断后从检查点恢复。</p>
+      <div class="stage-list" id="stageList"></div>
+      <div id="s3Ctl" class="row" style="justify-content:space-between;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn ghost small" id="btnSimFail" title="测试辅助：让下一阶段模拟失败，体验失败与重试（PRD AC-2）">测试辅助：模拟一次失败</button>
+          <button class="btn ghost small" id="btnInterrupt" title="测试辅助：模拟中断，体验阶段级断点恢复（PRD AC-2）">测试辅助：模拟中断</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn small" id="btnResume" title="从最近一次完成的阶段恢复，已完成阶段不重跑">从检查点恢复</button>
+          <button class="btn small" id="btnRetry" title="仅重试失败阶段，已完成阶段不重跑">重试失败阶段</button>
+          <button class="btn primary hidden" id="btnViewResult" title="打开第 4 步结果仪表盘">查看结果 →</button>
+        </div>
+      </div>
+      <p class="hint" id="s3Hint">点击「开始分析」后此处显示分阶段进度。</p>
+    </div>
+  </section>
+
+  <!-- 第 4 步：结果 -->
+  <section id="s4" class="hidden">
+    <div class="card">
+      <h1>第 4 步 · 结果仪表盘<span class="demo-tag">演示数据：未解析自备文件正文</span></h1>
+      <p class="sub">四板块并列并支持附录 B 四项联动；结论可点开依据核验；对话仅基于本批文献，无依据将按固定文案拒答；范围声明常驻显示。</p>
+      <div id="covBanner"></div>
+      <div id="resultWarn"></div>
+      <div class="card" style="background:var(--surface2); box-shadow:none;">
+        <h2>📌 3 分钟看懂（报告摘要，置顶）</h2>
+        <p style="font-size:13px; line-height:1.75; margin:0; color:var(--ink2);">
+          这批演示文献集中在 <b style="color:var(--ink);">工程管理数字化转型</b>与<b style="color:var(--ink);">项目管理绩效</b>两大方向：热点为 BIM/智慧工地应用（6 篇），冷门为跨学科研究（1 篇）。
+          识别出 <b style="color:var(--ink);">5 条本批文献范围内的研究缺口</b>（2 高置信度、2 中、1 低），据此生成 <b style="color:var(--ink);">3 个候选选题</b>。
+          注意：结论仅反映本批演示文献，<b>不代表领域全局</b>；低置信度缺口不作为选题依据。
+        </p>
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn primary" id="btnExport" title="预览并按 PRD §6.9 模板导出报告（HTML / Markdown 演示）">导出报告（HTML / Markdown）</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>板块一 · 文献速读卡片<span class="demo-tag">演示数据 · 含「未提及」与原文展开</span></h2>
+      <p class="sub">每篇一张卡片，含研究问题/方法/结论三字段；点击主题可过滤（附录 B 联动①）；点击卡片标题查看全部摘要与所属主题（联动④）。</p>
+      <div class="topic-filter" id="topicFilter"></div>
+      <div class="grid-cards" id="docCards"></div>
+    </div>
+
+    <div class="card">
+      <h2>板块二 · 主题聚类与热点图谱<span class="demo-tag">简化气泡图 · T-04/T-07</span></h2>
+      <p class="sub">气泡大小＝该主题文献数；颜色深浅＝热度（主题文献数/总文献数，图例见下）。点击气泡或下方主题标签可过滤速读卡片与缺口清单（附录 B 联动①）；标签重叠时用列表兜底。</p>
+      <svg id="bubbleSvg" viewBox="0 0 860 300" role="img" aria-label="主题聚类气泡图（演示数据）"></svg>
+      <div class="legend-heat">
+        <span>热度低</span>
+        <span class="heat-swatch" style="background:#cde2fb;"></span>
+        <span class="heat-swatch" style="background:#9ec5f4;"></span>
+        <span class="heat-swatch" style="background:#5598e7;"></span>
+        <span class="heat-swatch" style="background:#2a78d6;"></span>
+        <span class="heat-swatch" style="background:#184f95;"></span>
+        <span>高</span>
+        <span style="margin-left:auto;">点击气泡＝联动过滤（附录 B ①）</span>
+      </div>
+      <div class="topic-filter" id="topicFallback" title="主题标签兜底列表：气泡重叠时用此列表点选"></div>
+    </div>
+
+    <div class="card">
+      <h2>板块三 · 研究缺口清单（本批文献范围内）<span class="demo-tag">类型 / 显式·隐式 / 置信度 / 理由 / 证据</span></h2>
+      <p class="sub">每条缺口含类型、gap_mode（显式/隐式）、confidence（高/中/低）与判定说明、结论—理由—证据三层；点「依据」可核验 quote 原文定位（附录 B 联动②）。</p>
+      <div id="gapList"></div>
+    </div>
+
+    <div class="card">
+      <h2>板块四 · 候选选题（3 个）<span class="demo-tag">缺口不足时不凑数</span></h2>
+      <p class="sub">每个选题附对应缺口（点击跳转并高亮，联动③）、相对本批文献的新颖性论证、可行性假设（未填约束标注【假设】）与依据文献。</p>
+      <div id="candList"></div>
+    </div>
+
+    <div class="card">
+      <h2>对话追问（仅基于本批文献）<span class="demo-tag">预置问题 ≥5 条 · 无依据固定文案拒答</span></h2>
+      <p class="sub">点击预置问题一键提问，也可自由输入；回答逐条带引用；历史保留最近 10 轮；可导出对话。演示拒答：输入本批文献之外的问题（如「今天的天气」）。</p>
+      <div class="topic-filter" id="presetQs"></div>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="row">
+        <input type="text" id="chatInput" placeholder="对本批文献提问（词库外的问题将演示固定文案拒答）">
+        <button class="btn primary" id="btnSend" title="发送问题（也可按 Enter）">发送</button>
+        <button class="btn" id="btnChatExport" title="将对话记录追加到报告附录">导出对话</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="footer-note">
+  <span>交互原型 v0.3 · 演示数据：未解析自备文件正文。</span>
+  <span>范围声明：所有结论仅限本批文献，不代表领域全局。</span>
+  <span>依据：04-PRD v0.3（已确认） · 风格：shadcn 极简现代。</span>
+</div>
+
+<!-- 依据核验弹窗 -->
+<div class="modal-bg" id="evModal">
+  <div class="modal">
+    <h3>依据核验（证据链 · PRD AC-1）</h3>
+    <div id="evBody"></div>
+    <div class="row" style="justify-content:flex-end;"><button class="btn" id="evClose" title="关闭依据核验弹窗">关闭</button></div>
+  </div>
+</div>
+
+<!-- 文献摘要弹窗（联动④） -->
+<div class="modal-bg" id="docModal">
+  <div class="modal">
+    <h3>文献全部摘要与所属主题（联动④）</h3>
+    <div id="docBody"></div>
+    <div class="row" style="justify-content:flex-end;"><button class="btn" id="docClose" title="关闭文献摘要弹窗">关闭</button></div>
+  </div>
+</div>
+
+<!-- 报告弹窗 -->
+<div class="modal-bg" id="repModal">
+  <div class="modal">
+    <h3>分析报告（演示 · 按 PRD §6.9 模板）</h3>
+    <div id="repBody" style="font-size:13px; line-height:1.75;"></div>
+    <div class="row" style="justify-content:flex-end;">
+      <button class="btn" id="repCopyMd" title="复制 Markdown 全文到剪贴板">复制 Markdown</button>
+      <button class="btn primary" id="repDownload" title="下载自包含 HTML 报告（演示）">下载 HTML</button>
+      <button class="btn" id="repClose" title="关闭报告弹窗">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toastbox" id="toastbox"></div>
+
+<script>
+'use strict';
+/* ============ 演示数据（题录/检索/分析一律演示，不来自自备文件正文） ============ */
+const POOL = [
+  {t:'基于BIM的装配式建筑施工质量管控研究',a:'张伟、李娜',y:2023,lang:'zh',oa:true, topic:'数字化转型', rq:'BIM如何提升装配式建筑施工质量管控？', me:'案例研究＋质量数据统计分析', co:'质量缺陷识别效率提升，机制待检验'},
+  {t:'Longitudinal analysis of prefabricated construction defects: a review',a:'Chen L. et al.',y:2022,lang:'en',oa:true, topic:'装配式建筑', rq:'How do defects evolve over the life-cycle?', me:'系统综述＋纵向数据梳理', co:'Few longitudinal studies; evidence gap noted'},
+  {t:'智慧工地技术在大型项目中的应用效果评价',a:'王强等',y:2024,lang:'zh',oa:true, topic:'数字化转型', rq:'智慧工地技术在大型项目中的应用效果如何？', me:'问卷调查＋结构方程模型', co:'存在显著正向影响（演示）'},
+  {t:'工程项目风险管理研究的回顾与展望',a:'刘洋、陈静',y:2021,lang:'zh',oa:true, topic:'风险管理', rq:'工程项目风险管理的既有路径与空白？', me:'文献综述', co:'呼吁统一理论框架'},
+  {t:'Digital transformation and project performance: cross-sectional evidence',a:'Kim S., Park J.',y:2023,lang:'en',oa:false, topic:'项目管理绩效', rq:'How does digital transformation affect project performance?', me:'Cross-sectional survey', co:'Positive effect; causal interpretation limited'},
+  {t:'中小型建筑企业数字化转型的障碍与路径',a:'赵磊',y:2022,lang:'zh',oa:true, topic:'数字化转型', rq:'中小建筑企业数字化转型障碍有哪些？', me:'访谈＋扎根理论', co:'提出三阶段路径（演示）'},
+  {t:'Safety behavior of construction workers: a psychological perspective',a:'Brown T. et al.',y:2020,lang:'en',oa:true, topic:'组织行为（跨学科）', rq:'What drives construction workers’ safety behavior?', me:'心理量表＋回归', co:'Psychological mechanisms underexplored'},
+  {t:'装配式建筑质量缺陷的成因分类与统计',a:'孙浩等',y:2023,lang:'zh',oa:true, topic:'装配式建筑', rq:'装配式建筑质量缺陷如何分类？', me:'统计描述', co:'未提及',},
+  {t:'Construction risk transmission networks: a systematic review',a:'Lopez M.',y:2021,lang:'en',oa:true, topic:'风险管理', rq:'How does risk transmit across project networks?', me:'Systematic review', co:'Unified framework still lacking'},
+  {t:'智慧工地的成本效益分析——来自中小项目的证据',a:'周敏',y:2024,lang:'zh',oa:false, topic:'数字化转型', rq:'中小项目智慧工地投入产出如何？', me:'案例成本效益分析', co:'指出中小项目证据不足'},
+  {t:'Agile methods in engineering management education',a:'Nguyen H.',y:2019,lang:'en',oa:true, topic:'其他', rq:'Can agile methods fit engineering management education?', me:'未提及', co:'探索性课程实践'},
+  {t:'工程项目数字化转型成熟度模型构建',a:'吴刚等',y:2023,lang:'zh',oa:true, topic:'数字化转型', rq:'如何度量数字化转型成熟度？', me:'成熟度模型构建＋专家咨询', co:'构建五维成熟度模型'},
+];
+const TOPICS = [
+  {name:'数字化转型', docs:6, heat:43, kw:'BIM、智慧工地、成熟度'},
+  {name:'装配式建筑', docs:2, heat:14, kw:'质量缺陷、纵向追踪'},
+  {name:'风险管理', docs:2, heat:14, kw:'风险传导、系统综述'},
+  {name:'项目管理绩效', docs:2, heat:14, kw:'横截面数据、绩效'},
+  {name:'组织行为（跨学科）', docs:1, heat:7, kw:'安全行为、心理机制'},
+  {name:'其他', docs:1, heat:7, kw:'敏捷方法等'},
+];
+const GAPS = [
+  {id:1, type:'证据不足', mode:'显式', conf:'高', claim:'装配式建筑质量缺陷缺乏长期追踪数据',
+   warrant:'多篇文献仅做横截面统计，且 Chen(2022) 明确称现有研究缺少纵向数据支撑。',
+   ev:{doc:'Longitudinal analysis of prefabricated construction defects: a review', pos:'第 3 节 · 第 2 段', lang:'英文原文（附中文译文：很少有研究在完整生命周期内追踪缺陷发生，长期质量性能存在显著证据缺口。）', quote:'“...few studies have tracked defect occurrence over the full life-cycle, leaving a significant evidence gap in long-term quality performance.”', check:'已核验（演示）：quote 为原文逐字片段；正式版由 AC-1 自动校验并抽样人工核验。'},
+   docs:[2,8]},
+  {id:2, type:'方法学', mode:'隐式', conf:'中', claim:'数字化转型绩效研究多为横截面，缺少纵向案例',
+   warrant:'Kim(2023) 用横截面数据、吴刚(2023) 用成熟度模型，均未观察时间维度的绩效变化，推断存在方法学空白。',
+   ev:{doc:'Digital transformation and project performance: cross-sectional evidence', pos:'第 5 节 · Limitations', lang:'英文原文（附译文：横截面设计限制了对转型—绩效关系的因果解释。）', quote:'“The cross-sectional design limits causal interpretation of the transformation-performance link.”', check:'已核验（演示）：quote 为原文逐字片段；低置信度缺口不作选题依据。'},
+   docs:[5,12]},
+  {id:3, type:'应用', mode:'显式', conf:'中', claim:'智慧工地技术多在大项目验证，中小项目场景空白',
+   warrant:'周敏(2024) 明确指出中小项目证据不足，王强(2024) 样本均为大型项目。',
+   ev:{doc:'智慧工地的成本效益分析——来自中小项目的证据', pos:'第 1 节 · 研究背景', lang:'中文原文', quote:'“现有智慧工地研究集中于大型项目，中小型项目的适用性与投入产出鲜有实证。”', check:'已核验（演示）：quote 为原文逐字片段。'},
+   docs:[3,10]},
+  {id:4, type:'跨学科', mode:'隐式', conf:'低', claim:'工程管理与组织行为学交叉（安全行为心理机制）研究薄弱',
+   warrant:'仅 Brown(2020) 一篇涉及心理视角，与其余文献无对话，推断交叉研究薄弱（置信度低，附判定依据）。',
+   ev:{doc:'Safety behavior of construction workers: a psychological perspective', pos:'摘要', lang:'英文原文', quote:'“Psychological mechanisms underlying safety behavior remain underexplored in construction management.”', check:'未核验（演示）：仅推断；按 PRD §6.6 低置信度缺口不得作为选题的直接依据。'},
+   docs:[7]},
+  {id:5, type:'理论', mode:'显式', conf:'中', claim:'工程项目风险传导机制缺乏统一理论框架',
+   warrant:'刘洋(2021) 与 Lopez(2021) 均呼吁统一框架，现有综述停留在分类描述。',
+   ev:{doc:'Construction risk transmission networks: a systematic review', pos:'第 6 节 · Future research', lang:'英文原文', quote:'“A unified theoretical framework of risk transmission in projects is still lacking.”', check:'已核验（演示）：quote 为原文逐字片段。'},
+   docs:[4,9]},
+];
+const CANDS = [
+  {id:1, t:'基于纵向追踪的装配式建筑质量缺陷演化机制研究', gaps:[1,2],
+   novelty:'本批文献均为横截面/综述，未见针对缺陷全生命周期的纵向设计（相对本批文献的新颖性，不代表领域首创）。',
+   feas:'默认假设【假设】：6 个月周期、可通过既有项目档案或企业数据获取；若数据不可得，可转案例追踪设计。',
+   docs:[2,8]},
+  {id:2, t:'中小型项目的智慧工地技术适配与投入产出评价', gaps:[3],
+   novelty:'本批文献中仅周敏(2024) 提及中小项目，且无系统的适配框架与投入产出测算。',
+   feas:'默认假设【假设】：可通过问卷＋企业访谈获取数据；建议先做 3–5 个案例预研。',
+   docs:[3,10]},
+  {id:3, t:'工程项目风险传导网络的多案例比较研究', gaps:[5,4],
+   novelty:'本批文献对风险传导仅有综述与分类，未见多案例网络比较设计。',
+   feas:'默认假设【假设】：数据可获取（项目档案）；方法建议质性案例＋网络分析混合。',
+   docs:[4,9]},
+];
+const CHAT_QA = [
+  {keys:['缺口','空白','gap'], a:'本批文献范围内共识别 5 条研究缺口：证据不足 1、方法学 1、应用 1、跨学科 1（低置信度）、理论 1。高置信度缺口为「装配式建筑质量缺陷缺乏长期追踪数据」[2][8]。', refs:[2,8]},
+  {keys:['选题','题目','方向'], a:'基于缺口生成 3 个候选选题：①基于纵向追踪的装配式建筑质量缺陷演化机制研究（缺口 1、2）；②中小型项目的智慧工地技术适配与投入产出评价（缺口 3）；③工程项目风险传导网络的多案例比较研究（缺口 5、4）。', refs:[2,8,4,9]},
+  {keys:['热点','主题','最热','冷门'], a:'热度最高主题为「数字化转型」（6/14 篇，43%），关键词：BIM、智慧工地、成熟度；「组织行为（跨学科）」与「其他」最冷（各 1/14 篇，7%）。热度＝主题文献数/总文献数。', refs:[1,3,6,12]},
+  {keys:['风险'], a:'本批文献中风险管理主题共 2 篇[4][9]，均指出风险传导缺乏统一理论框架（见缺口 5）。', refs:[4,9]},
+  {keys:['智慧工地','中小项目','投入产出'], a:'周敏(2024) 指出智慧工地研究集中于大型项目，中小项目证据不足[10]；王强(2024) 样本为大型项目[3]。对应缺口 3（置信度中，显式）。', refs:[3,10]},
+  {keys:['置信度','低置信','可靠','可信'], a:'置信度规则：高＝多篇独立支持或显式线索；中＝单篇显式；低＝仅推断（附判定依据说明）。本批有 1 条低置信度缺口（跨学科，缺口 4），按 PRD §6.6 不作为选题的直接依据。', refs:[7]},
+  {keys:['覆盖','几篇','多少篇','成功率'], a:'本批演示文献共 14 篇。覆盖范围以页面顶部「文献覆盖」横幅为准，成功/仅元数据/跳过/失败篇数与原因均显著标注；覆盖率低于 50% 时会给出警告与补传建议。', refs:[]},
+];
+const PRESET = [
+  '这批文献的缺口是什么？',
+  '给我 3 个选题',
+  '哪些主题最热？',
+  '本批文献怎么看风险管理？',
+  '智慧工地在中小项目上可行吗？',
+  '低置信度缺口能直接用作选题吗？'
+];
+const REFUSE = '本批文献中没有支持该问题的依据';
+
+/* ============ 状态 ============ */
+let state = { step:1, maxStep:1, docs:[], quickMode:false, chat:[], selTopic:null, selGap:null,
+  failed:false, paused:false, analyzed:false, dirty:false, coverage:null, kwHits:[], chatText:null };
+const $ = id => document.getElementById(id);
+function toast(msg, warn){ const d=document.createElement('div'); d.className='toast'+(warn?' warn':''); d.textContent=msg; $('toastbox').appendChild(d); setTimeout(()=>d.remove(), 2800); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtSize(n){ return n<1024? n+' B' : (n<1048576? (n/1024).toFixed(1)+' KB' : (n/1048576).toFixed(1)+' MB'); }
+function stChip(st){ const m={
+  ok:'<span class="chip ok">解析成功（演示）</span>',
+  meta:'<span class="chip meta">仅元数据</span>',
+  skip:'<span class="chip skip">跳过（扫描件）</span>',
+  registered:'<span class="chip meta">仅登记（未解析正文）</span>',
+  fail:'<span class="chip fail">失败</span>'
+}; return m[st]||esc(st); }
+function lockNotice(n){
+  if(n>state.maxStep) toast('该步骤尚未解锁：请先完成第 '+(state.maxStep)+' 步及之前步骤', true);
+  else toast('已是第一步');
+}
+
+/* ============ 步骤导航（全部可点击，锁定项给出可见提示） ============ */
+function paintSteps(){
+  document.querySelectorAll('.step').forEach(el=>{
+    const s=+el.dataset.s;
+    el.className='step'+(s===state.step?' on':(s<state.maxStep?' done':' locked'));
+    el.title = s>state.maxStep ? '尚未解锁：请先完成前面的步骤' : (s===state.step?'当前步骤':'点击进入该步骤');
+  });
+}
+function goStep(n){
+  if(n<1 || n>state.maxStep){ lockNotice(n); return; }
+  if(n===4 && !state.analyzed){ state.analyzed=true; renderResults(); }
+  state.step=n;
+  ['s1','s2','s3','s4'].forEach((s,i)=> $(s).classList.toggle('hidden', i+1!==n));
+  paintSteps();
+  window.scrollTo(0,0);
+}
+$('steps').addEventListener('click', e=>{ const el=e.target.closest('.step'); if(el) goStep(+el.dataset.s); });
+$('themeBtn').addEventListener('click', ()=>{ const cur=document.documentElement.getAttribute('data-theme'); document.documentElement.setAttribute('data-theme', cur==='dark'?'light':'dark'); toast('已切换'+(cur==='dark'?'浅色':'深色')+'主题'); });
+
+/* ============ 第 1 步：三种导入 ============ */
+const tabs=$('importTabs');
+tabs.addEventListener('click', e=>{
+  const el=e.target.closest('.tab'); if(!el) return;
+  tabs.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t===el));
+  ['pdf','cit','kw'].forEach(t=> $('panel-'+t).classList.toggle('hidden', 'panel-'+t!=='panel-'+el.dataset.t));
+});
+
+/* 文件选择：label for 原生触发；change 事件只登记 File 对象的 name 与 size，绝不读取正文 */
+$('fileInput').addEventListener('change', e=>{
+  const files=[...e.target.files];
+  if(!files.length) return;
+  const total=state.docs.length+files.length;
+  if(total>30){ toast('共 '+total+' 篇，超过单批上限 30 篇：已拒绝本次选择，请分批导入（PRD AC-10）', true); $('fileInput').value=''; renderFileList([]); return; }
+  const picked=[]; let dup=0;
+  files.forEach(f=>{
+    const title=f.name.replace(/\.pdf$/i,'');
+    if(state.docs.some(d=>d.t===title)){ dup++; return; }
+    const rec={t:title, a:'（自备文件 · 仅登记清单，未解析正文）', y:'—', lang:'未知', src:'pdf', st:'registered', size:f.size};
+    state.docs.push(rec); picked.push(rec);
+  });
+  $('fileInput').value='';
+  renderFileList(picked);
+  $('fileCount').textContent='已选择 '+picked.length+' 个文件'+(dup?'（去重忽略 '+dup+' 个）':'');
+  toast('已登记 '+picked.length+' 个文件（仅名称与大小，不解析正文）'+(dup?'；去重忽略 '+dup+' 个':'')+(state.docs.length<=4?'；文献较少（≤4 篇），结论置信度将受限':''));
+  renderDocs(); checkStep1();
+});
+function renderFileList(last){
+  const box=$('fileList');
+  if(!state.docs.filter(d=>d.src==='pdf').length){ box.innerHTML='<span class="hint">已选文件清单：暂无。</span>'; return; }
+  const pdfs=state.docs.filter(d=>d.src==='pdf');
+  box.innerHTML='<table><tr><th>序号</th><th>文件名（仅登记）</th><th>大小（仅登记）</th></tr>'+
+    pdfs.map((d,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(d.t+'.pdf')+'</td><td>'+fmtSize(d.size)+'</td></tr>').join('')+'</table>'+
+    '<p class="hint">共 '+pdfs.length+' 个文件 · 演示数据：未解析自备文件正文。'+(last.length?'（最近一次登记 '+last.length+' 个）':'')+'</p>';
+}
+
+$('btnParseCit').addEventListener('click', ()=>{
+  const lines=$('citInput').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){ toast('请先粘贴至少一条题录', true); return; }
+  if(state.docs.length+lines.length>30){ toast('加入后超过 30 篇上限，请减少题录或分批（PRD AC-10）', true); return; }
+  let added=0, dup=0, scanned=0, meta=0;
+  lines.forEach(line=>{
+    if(state.docs.some(d=>d.t===line)){ dup++; return; }
+    if(/扫描/.test(line)){ state.docs.push({t:line,a:'（扫描件）',y:'—',lang:'未知',src:'cit',st:'skip'}); scanned++; }
+    else {
+      const hit=POOL.find(p=>line.includes(p.t.slice(0,6)) || p.t.includes(line.slice(0,8)));
+      if(hit){ state.docs.push({t:hit.t,a:hit.a,y:hit.y,lang:hit.lang==='zh'?'中文':'英文',src:'cit',st:'ok'}); }
+      else { state.docs.push({t:line,a:'未查到（仅元数据）',y:'—',lang:'未知',src:'cit',st:'meta'}); meta++; }
+    }
+    added++;
+  });
+  $('citInput').value='';
+  toast('演示解析 '+added+' 条'+(dup?'，去重忽略 '+dup+' 条':'')+(scanned?'；扫描件 '+scanned+' 条标记跳过':'')+(meta?'；仅元数据 '+meta+' 条':''));
+  renderDocs(); checkStep1(); markDirtyIfAnalyzed();
+});
+
+$('btnSearch').addEventListener('click', ()=>{
+  const q=$('kwInput').value.trim();
+  if(!q){ toast('请输入关键词再检索', true); return; }
+  $('kwResult').classList.remove('hidden');
+  if(q==='测试零结果'){
+    state.kwHits=[];
+    $('kwTable').innerHTML='<tr><td class="hint">检索结果为 0 条——请更换关键词（PRD §6.3 边界提示）。</td></tr>';
+    $('kwNote').textContent='演示触发：零结果。可清空输入框后输入其他关键词重新检索。';
+    toast('演示：检索零结果，请更换关键词', true);
+    return;
+  }
+  state.kwHits=POOL.slice();
+  $('kwNote').textContent='结果选择页：默认相关度排序 · 返回上限 50 条（演示 '+state.kwHits.length+' 条）· 支持过滤/全选/反选/去重。';
+  renderKw();
+  toast('检索完成（演示）：返回 '+state.kwHits.length+' 条，请勾选后加入');
+});
+function renderKw(){
+  const y=$('fYear').value, l=$('fLang').value, oa=$('fOA').checked;
+  const rows=state.kwHits.filter(p=>{
+    if(l && p.lang!==l) return false;
+    if(oa && !p.oa) return false;
+    if(y==='after' && p.y<2022) return false;
+    if(y==='before' && p.y>=2020) return false;
+    return true;
+  });
+  if(!rows.length){ $('kwTable').innerHTML='<tr><td class="hint">当前过滤条件下无结果，请调整过滤条件。</td></tr>'; updateSelN(); return; }
+  $('kwTable').innerHTML='<tr><th>选择</th><th>标题</th><th>作者</th><th>年份</th><th>语言</th><th>开放获取</th></tr>'+
+    rows.map((p,i)=>'<tr><td><input type="checkbox" class="kwck" data-i="'+i+'" title="勾选该文献"></td><td>'+esc(p.t)+'</td><td>'+esc(p.a)+'</td><td>'+p.y+'</td><td>'+(p.lang==='zh'?'中文':'英文')+'</td><td>'+(p.oa?'是':'否')+'</td></tr>').join('');
+  updateSelN();
+  $('kwTable').querySelectorAll('.kwck').forEach(c=>c.addEventListener('change', updateSelN));
+}
+function updateSelN(){ $('selN').textContent=document.querySelectorAll('.kwck:checked').length; }
+['fYear','fLang','fOA'].forEach(id=> $(id).addEventListener('change', renderKw));
+$('btnAll').addEventListener('click', ()=>{ document.querySelectorAll('.kwck').forEach(c=>c.checked=true); updateSelN(); toast('已全选当前结果'); });
+$('btnNone').addEventListener('click', ()=>{ document.querySelectorAll('.kwck').forEach(c=>c.checked=!c.checked); updateSelN(); toast('已反选当前结果'); });
+$('btnAddSel').addEventListener('click', ()=>{
+  const cks=[...document.querySelectorAll('.kwck:checked')];
+  if(!cks.length){ toast('请先勾选要加入的文献', true); return; }
+  if(state.docs.length+cks.length>30){ toast('加入后超过 30 篇上限，请减少勾选或分批（PRD AC-10）', true); return; }
+  let added=0, dup=0;
+  cks.forEach(c=>{
+    const p=state.kwHits[+c.dataset.i];
+    if(state.docs.some(d=>d.t===p.t)){ dup++; return; }
+    state.docs.push({t:p.t,a:p.a,y:p.y,lang:p.lang==='zh'?'中文':'英文',src:'kw',st:'ok'}); added++;
+  });
+  toast('已加入 '+added+' 篇检索结果'+(dup?'；去重忽略 '+dup+' 篇':''));
+  renderDocs(); checkStep1(); markDirtyIfAnalyzed();
+});
+
+/* 清单与边界 */
+function renderDocs(){
+  $('docN').textContent=state.docs.length;
+  $('docListEmpty').classList.toggle('hidden', state.docs.length>0);
+  const tb=$('docTable'); tb.classList.toggle('hidden', !state.docs.length);
+  tb.innerHTML='<tr><th>#</th><th>标题</th><th>作者/年份</th><th>来源</th><th>状态</th><th>操作</th></tr>'+
+    state.docs.map((d,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(d.t)+'</td><td>'+esc(d.a)+' / '+d.y+'</td><td>'+(d.src==='pdf'?'PDF 登记':d.src==='cit'?'题录':'检索')+'</td><td>'+stChip(d.st)+'</td><td><button type="button" class="btn small ghost" data-del="'+i+'" title="从清单移除该篇">移除</button></td></tr>').join('');
+  tb.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click', ()=>{
+    state.docs.splice(+b.dataset.del,1); renderDocs(); renderFileList([]); checkStep1(); markDirtyIfAnalyzed(); toast('已从清单移除');
+  }));
+}
+function checkStep1(){
+  const n=state.docs.length, w=$('step1Warn');
+  let html='';
+  if(n>30) html='<div class="warn-banner">⚠ 当前 '+n+' 篇超过单批上限 30 篇：请分批导入。</div>';
+  else if(n<=4 && n>0) html='<div class="warn-banner">⚠ 当前 '+n+' 篇：文献较少（≤4 篇），分析结论的置信度将受限（PRD AC-10）。</div>';
+  w.innerHTML=html;
+  $('btnNext2').disabled = n===0;
+  $('btnClearDocs').disabled = n===0;
+  $('next2Reason').classList.toggle('hidden', n!==0);
+  $('btnNext2').title = n===0 ? '清单为空时不可用：请先导入文献' : '进入第 2 步确认文献清单';
+  $('btnClearDocs').title = n===0 ? '清单为空时不可用' : '清空当前文献清单';
+}
+$('btnClearDocs').addEventListener('click', ()=>{ if(!state.docs.length) return; state.docs=[]; renderDocs(); renderFileList([]); checkStep1(); markDirtyIfAnalyzed(); toast('已清空清单'); });
+$('btnNext2').addEventListener('click', ()=>{
+  if(!state.docs.length){ toast('清单为空，请先导入文献', true); return; }
+  state.maxStep=Math.max(state.maxStep,2); renderConfirm(); goStep(2);
+});
+
+function markDirtyIfAnalyzed(){
+  if(!state.analyzed) return;
+  state.analyzed=false; state.maxStep=3; state.dirty=true; state.coverage=null;
+  $('confirmWarn').innerHTML='<div class="warn-banner">⚠ 文献集已修改，上次分析结果已标记失效，需重新分析（PRD §6.1）。</div>';
+  toast('文献集已修改：旧结果失效，请重新分析', true);
+}
+
+/* ============ 第 2 步：确认与快速模式 ============ */
+$('btnBack1').addEventListener('click', ()=> goStep(1));
+function renderConfirm(){
+  const w=$('confirmWarn'); let html='';
+  if(state.dirty) html+='<div class="warn-banner">⚠ 文献集已修改，上次分析结果已标记失效，需重新分析（PRD §6.1）。</div>';
+  if(state.docs.length<=4) html+='<div class="warn-banner">⚠ 文献较少（≤4 篇），结论置信度将受限。</div>';
+  const meta=state.docs.filter(d=>d.st==='meta').length;
+  const skip=state.docs.filter(d=>d.st==='skip').length;
+  const reg=state.docs.filter(d=>d.st==='registered').length;
+  if(meta) html+='<div class="warn-banner">ℹ '+meta+' 篇「仅元数据」：无全文，不参与缺口证据，将在报告中标注（PRD §6.5）。</div>';
+  if(skip) html+='<div class="warn-banner">ℹ '+skip+' 篇「跳过（扫描件）」：不做 OCR，整批继续（PRD §6.3）。</div>';
+  if(reg) html+='<div class="warn-banner">ℹ '+reg+' 篇自备 PDF 仅登记清单、未解析正文：正式版才解析，演示分析使用内置数据。</div>';
+  if(state.docs.length && (state.docs.length===meta+skip)) html+='<div class="warn-banner">⛔ 没有可用全文文献，无法生成可靠缺口与选题；请返回第 1 步补传 PDF（PRD §6.3）。</div>';
+  w.innerHTML=html;
+  $('confirmTable').innerHTML='<tr><th>#</th><th>标题</th><th>作者/年份</th><th>解析状态</th><th>操作</th></tr>'+
+    state.docs.map((d,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(d.t)+'</td><td>'+esc(d.a)+' / '+d.y+'</td><td>'+stChip(d.st)+'</td><td><button type="button" class="btn small ghost" data-del2="'+i+'" title="剔除该篇（自动保存）">剔除</button></td></tr>').join('');
+  $('confirmTable').querySelectorAll('[data-del2]').forEach(b=>b.addEventListener('click', ()=>{
+    state.docs.splice(+b.dataset.del2,1); renderConfirm(); renderDocs(); renderFileList([]); checkStep1(); markDirtyIfAnalyzed(); toast('已剔除（自动保存）');
+  }));
+  $('btnStart').disabled = state.docs.length===0;
+  $('startReason').classList.toggle('hidden', state.docs.length!==0);
+  $('btnStart').title = state.docs.length===0 ? '清单为空时不可用' : '按当前文献集与约束开始分析';
+}
+$('btnQuick').addEventListener('click', ()=>{
+  if(!state.docs.length){ toast('清单为空，无法开始分析', true); return; }
+  state.quickMode=true; toast('已启用快速模式：跳过确认，使用默认参数（主题数 3–8 自动、中文输出）'); startAnalysis();
+});
+$('btnStart').addEventListener('click', ()=>{
+  if(!state.docs.length){ toast('清单为空，无法开始分析', true); return; }
+  state.quickMode=false; startAnalysis();
+});
+
+/* ============ 第 3 步：分阶段分析、失败重试、断点恢复 ============ */
+const STAGES=['全文解析与分块','文献速读摘要','主题聚类与热点','研究缺口识别','选题生成与论证'];
+let timer=null, failFlag=false, curStage=0;
+function startAnalysis(){
+  state.maxStep=Math.max(state.maxStep,3); goStep(3);
+  curStage=0; failFlag=false; state.paused=false; state.failed=false;
+  const list=$('stageList');
+  list.innerHTML=STAGES.map((s,i)=>'<div class="stage" id="st'+i+'"><span class="ic">·</span><span>'+s+'</span><span class="bar"><i></i></span><span class="desc">待执行</span></div>').join('');
+  $('btnRetry').classList.remove('hidden'); $('btnRetry').disabled=true; $('btnRetry').title='当前无失败阶段，暂不可用';
+  $('btnResume').classList.remove('hidden'); $('btnResume').disabled=true; $('btnResume').title='当前无中断，暂不可用';
+  $('btnViewResult').classList.add('hidden');
+  $('btnSimFail').classList.remove('hidden'); $('btnInterrupt').classList.remove('hidden');
+  $('s3Hint').textContent='分析进行中…（演示：每阶段约 1 秒；已完成阶段保留）';
+  renderStageState(); runStage(0);
+}
+function renderStageState(){
+  ['btnRetry','btnResume'].forEach(id=>{
+    const b=$(id); if(b.classList.contains('hidden')) return;
+    const why = id==='btnRetry' ? (!state.failed?'当前无失败阶段，暂不可用':'仅重试失败阶段') : (!state.paused?'当前无中断，暂不可用':'从最近完成的阶段恢复');
+    b.disabled = id==='btnRetry' ? !state.failed : !state.paused;
+    b.title = why;
+  });
+}
+function runStage(i){
+  if(i>=STAGES.length){ finishAnalysis(); return; }
+  curStage=i; state.paused=false; renderStageState();
+  const el=$('st'+i); el.className='stage doing'; el.querySelector('.ic').textContent='…'; el.querySelector('.desc').textContent='进行中';
+  const bar=el.querySelector('.bar i'); bar.style.width='0';
+  setTimeout(()=>{ if(el.classList.contains('doing')) bar.style.width=(state.quickMode?'85%':'70%')+'%'; },150);
+  timer=setTimeout(()=>{
+    if(failFlag){
+      failFlag=false; state.failed=true;
+      el.className='stage fail'; el.querySelector('.ic').textContent='✗';
+      el.querySelector('.desc').textContent='失败（模拟）：API 超时/限流';
+      $('s3Hint').textContent='第 '+(i+1)+' 阶段失败：点击「重试失败阶段」继续，已完成阶段不重跑（PRD AC-2）。';
+      renderStageState(); toast('阶段失败（模拟）：可重试，已完成阶段保留', true); return;
+    }
+    el.className='stage ok'; el.querySelector('.ic').textContent='✓'; bar.style.width='100%';
+    el.querySelector('.desc').textContent = i===0?('登记 '+state.docs.length+' 篇（未解析自备文件正文）'):(i===2?'识别主题 6 个':(i===3?'识别缺口 5 条（2 高置信度）':'生成候选选题 3 个'));
+    runStage(i+1);
+  }, state.quickMode?700:1100);
+}
+$('btnSimFail').addEventListener('click', ()=>{
+  if(timer && !state.failed && !state.paused){ failFlag=true; toast('已设置：当前阶段将模拟失败（测试辅助）', true); }
+  else toast('当前无可模拟失败的进行中阶段', true);
+});
+$('btnInterrupt').addEventListener('click', ()=>{
+  if(timer && !state.failed && !state.paused){
+    clearTimeout(timer); timer=null; state.paused=true;
+    const el=$('st'+curStage); el.className='stage pause'; el.querySelector('.ic').textContent='Ⅱ';
+    el.querySelector('.desc').textContent='已中断（演示）：可从检查点恢复';
+    $('s3Hint').textContent='已模拟中断：前 '+(curStage)+' 个已完成阶段保留；点击「从检查点恢复」继续（PRD AC-2）。';
+    renderStageState(); toast('已中断：可从检查点恢复', true);
+  } else toast('当前无可中断的进行中阶段', true);
+});
+$('btnRetry').addEventListener('click', ()=>{
+  if(!state.failed){ toast('当前无失败阶段，不可重试', true); return; }
+  const i=STAGES.findIndex((_,k)=> $('st'+k).classList.contains('fail'));
+  if(i>=0){ state.failed=false; renderStageState(); toast('重试第 '+(i+1)+' 阶段（已完成阶段不重跑）'); runStage(i); }
+});
+$('btnResume').addEventListener('click', ()=>{
+  if(!state.paused){ toast('当前无中断，无需恢复', true); return; }
+  state.paused=false; renderStageState(); toast('从检查点恢复：重跑当前未完成阶段'); runStage(curStage);
+});
+function finishAnalysis(){
+  clearTimeout(timer); timer=null;
+  $('btnSimFail').classList.add('hidden'); $('btnInterrupt').classList.add('hidden');
+  $('btnRetry').classList.add('hidden'); $('btnResume').classList.add('hidden');
+  $('s3Hint').textContent='分析完成 ✓（演示结果）。点击「查看结果」或顶部第 4 步进入结果页。';
+  state.maxStep=4; paintSteps();
+  if(!state.viewBound){ $('btnViewResult').addEventListener('click', ()=> goStep(4)); state.viewBound=true; }
+  $('btnViewResult').classList.remove('hidden');
+  toast('分析完成（演示）：可查看结果');
+}
+
+/* ============ 第 4 步：四板块与联动 ============ */
+function renderResults(){
+  const total=state.docs.length||14, meta=state.docs.filter(d=>d.st==='meta').length,
+    skip=state.docs.filter(d=>d.st==='skip').length, reg=state.docs.filter(d=>d.st==='registered').length,
+    ok=Math.max(0,total-meta-skip-reg), rate=total?Math.round(ok/total*100):0;
+  state.coverage={total,ok,meta,skip,reg,rate};
+  $('covBanner').innerHTML='<div class="warn-banner">📋 文献覆盖（演示）：'+total+' 篇中 '+ok+' 篇解析成功、'+meta+' 篇仅元数据、'+skip+' 篇跳过（扫描件）、'+reg+' 篇仅登记未解析正文；覆盖率 '+rate+'%。'+(rate<50?'<b> 覆盖率低于 50%，结论可信度受限，建议补传文献后重跑（PRD AC-14）。</b>':'')+'</div>';
+  let rw='<div class="warn-banner">⚠ 演示数据：未解析自备文件正文；以下速读/主题/缺口/选题/对话均为内置演示数据，不代表真实分析。</div>';
+  if(state.docs.length<=4) rw+='<div class="warn-banner">⚠ 文献较少（≤4 篇），结论置信度受限（PRD AC-10）。</div>';
+  if(ok===0) rw+='<div class="warn-banner">⛔ 无可用全文文献，无法生成高置信度缺口；建议补传 PDF 后重跑（PRD §6.3/§6.6）。</div>';
+  $('resultWarn').innerHTML=rw;
+
+  $('topicFilter').innerHTML='<button type="button" class="tf on" data-t="" title="显示全部主题">全部</button>'+
+    TOPICS.map(t=>'<button type="button" class="tf" data-t="'+esc(t.name)+'" title="过滤为该主题文献">'+esc(t.name)+'（'+t.docs+'）</button>').join('');
+  $('topicFallback').innerHTML='<span class="hint" style="margin-right:4px;">主题列表兜底：</span>'+
+    TOPICS.map(t=>'<button type="button" class="tf" data-t="'+esc(t.name)+'" title="点击过滤该主题（标签重叠时兜底）">'+esc(t.name)+'</button>').join('');
+  renderCards(); renderBubbles(); renderGaps(); renderCands(); renderChat();
+}
+function resetTopic(){
+  state.selTopic='';
+  document.querySelectorAll('#topicFilter .tf, #topicFallback .tf').forEach(x=>x.classList.toggle('on', x.dataset.t===''));
+  renderCards(); renderGaps();
+}
+function applyTopic(t){
+  state.selTopic=t;
+  document.querySelectorAll('#topicFilter .tf, #topicFallback .tf').forEach(x=>x.classList.toggle('on', x.dataset.t===t));
+  renderCards(); renderGaps();
+  toast(t?('联动①：速读卡片与缺口清单已过滤为「'+t+'」'):'联动①：已取消主题过滤（复位）');
+}
+document.addEventListener('click', e=>{
+  const el=e.target.closest('#topicFilter .tf, #topicFallback .tf');
+  if(el) applyTopic(el.dataset.t);
+});
+
+/* 板块一：速读卡片 */
+function renderCards(){
+  let docs=POOL.slice();
+  if(state.selTopic) docs=docs.filter(d=>d.topic===state.selTopic);
+  $('docCards').innerHTML=docs.map(d=>{
+    const q=d.lang==='zh'?'原文片段（演示）：“……研究结果表明，数字化转型对项目管理绩效存在显著正向影响，但作用机制尚待进一步检验。”':'原文片段（演示）："…the findings suggest a positive effect on performance, though the underlying mechanism remains unclear."';
+    return '<div class="doc-card" data-doc="'+esc(d.t)+'"><h4 title="点击查看全部摘要与所属主题（联动④）">'+esc(d.t)+'</h4>'+
+    '<p class="hint" style="margin:0 0 8px;">'+esc(d.a)+' · '+d.y+' · '+(d.lang==='zh'?'中文':'英文')+' · 主题：'+esc(d.topic)+'</p>'+
+    '<div class="f3"><div><b>研究问题</b>'+esc(d.rq)+'</div><div><b>方法</b>'+esc(d.me)+'</div><div><b>结论</b>'+esc(d.co)+'</div></div>'+
+    '<div class="row" style="margin:8px 0 0;"><button type="button" class="btn small ghost" data-exp title="展开/收起原文片段（PRD T-17）">展开原文片段</button>'+
+    '<button type="button" class="btn small ghost" data-open title="查看全部摘要与所属主题（联动④）">全部摘要</button></div>'+
+    '<div class="quote hidden">'+esc(q)+'<span class="hint">（演示数据；正式版可点开定位原文，PRD T-17）</span></div></div>';
+  }).join('');
+  $('docCards').querySelectorAll('[data-exp]').forEach(b=>b.addEventListener('click', ()=>{ const q=b.closest('.doc-card').querySelector('.quote'); q.classList.toggle('hidden'); b.textContent=q.classList.contains('hidden')?'展开原文片段':'收起原文片段'; }));
+  $('docCards').querySelectorAll('[data-open], h4').forEach(b=>b.addEventListener('click', ()=> showDoc(b.closest('.doc-card').dataset.doc)));
+}
+function showDoc(title){
+  const d=POOL.find(x=>x.t===title); if(!d) return;
+  const topics=TOPICS.filter(t=>t.name===d.topic);
+  $('docBody').innerHTML='<p style="margin:4px 0;"><b>标题：</b>'+esc(d.t)+'</p>'+
+    '<p class="kv"><b>作者/年份/语言：</b>'+esc(d.a)+' · '+d.y+' · '+(d.lang==='zh'?'中文':'英文')+'<br>'+
+    '<b>研究问题：</b>'+esc(d.rq)+'<br><b>方法：</b>'+esc(d.me)+'<br><b>结论：</b>'+esc(d.co)+(d.co==='未提及'?'（字段缺失按「未提及」展示，PRD §7.5）':'')+'<br>'+
+    '<b>所属主题：</b>'+(topics.length?topics.map(t=>esc(t.name)+'（热度 '+t.heat+'%）').join('、'):'未归类')+'<br>'+
+    '<b>关键词词表：</b>'+(topics.length?esc(topics[0].kw):'—')+'</p>'+
+    '<div class="quote">原文片段（演示）：'+(d.lang==='zh'?'“……研究结果表明……作用机制尚待进一步检验。”':'"…the findings suggest a positive effect, though the mechanism remains unclear."')+'</div>';
+  $('docModal').classList.add('open');
+}
+$('docClose').addEventListener('click', ()=> $('docModal').classList.remove('open'));
+$('docModal').addEventListener('click', e=>{ if(e.target===$('docModal')) $('docModal').classList.remove('open'); });
+
+/* 板块二：气泡图（热度单色顺序） */
+function heatColor(h){ return h>=40?'#184f95':(h>=25?'#2a78d6':(h>=15?'#5598e7':(h>=10?'#9ec5f4':'#cde2fb'))); }
+function renderBubbles(){
+  const svg=$('bubbleSvg');
+  const pos=[[170,90],[420,170],[640,90],[330,235],[560,235],[760,170]];
+  const rMax=52,rMin=18;
+  const dots=TOPICS.map((t,i)=>({t,x:pos[i][0],y:pos[i][1],r:rMin+(t.docs-1)*(rMax-rMin)/5}));
+  let s='<rect x="0" y="0" width="860" height="300" fill="var(--surface-1)"/>';
+  s+='<text x="430" y="286" text-anchor="middle" style="font-size:11px;fill:var(--muted)">主题聚类示意（演示数据 · 简化气泡图，不含拖拽/缩放/节点过滤，PRD P3）</text>';
+  dots.forEach(d=>{
+    s+='<circle class="bub" cx="'+d.x+'" cy="'+d.y+'" r="'+d.r+'" fill="'+heatColor(d.t.heat)+'" stroke="var(--surface)" stroke-width="2" data-t="'+esc(d.t.name)+'" style="cursor:pointer"><title>'+esc(d.t.name)+'：'+d.t.docs+' 篇 · 热度 '+d.t.heat+'% · 关键词：'+esc(d.t.kw)+'</title></circle>';
+    s+='<circle class="bub" cx="'+d.x+'" cy="'+d.y+'" r="'+(d.r+8)+'" fill="transparent" data-t="'+esc(d.t.name)+'" style="cursor:pointer"><title>点击过滤：'+esc(d.t.name)+'</title></circle>';
+  });
+  dots.forEach(d=>{
+    s+='<text x="'+d.x+'" y="'+d.y+'" text-anchor="middle" style="font-size:11.5px;fill:var(--ink);pointer-events:none">'+esc(d.t.name)+'</text>';
+    s+='<text x="'+d.x+'" y="'+(d.y+13)+'" text-anchor="middle" style="font-size:10.5px;fill:var(--ink2);pointer-events:none">'+d.t.docs+' 篇 · '+d.t.heat+'%</text>';
+  });
+  svg.innerHTML=s;
+  svg.querySelectorAll('.bub').forEach(c=>c.addEventListener('click', ()=>{ const t=c.dataset.t; applyTopic(state.selTopic===t?'':t); }));
+}
+
+/* 板块三：缺口清单 */
+function renderGaps(){
+  $('gapList').innerHTML=GAPS.map(g=>{
+    if(state.selTopic){ const tds=g.docs.filter(d=>POOL[d-1].topic===state.selTopic); if(!tds.length) return ''; }
+    const confC=g.conf==='高'?'conf-h':(g.conf==='中'?'conf-m':'conf-l');
+    return '<div class="gap-card" id="gap'+g.id+'" style="border-color:'+(state.selGap===g.id?'var(--primary)':'var(--border)')+'">'+
+    '<div class="gap-head"><span class="chip">类型：'+g.type+'</span><span class="chip">gap_mode：'+g.mode+'</span><span class="'+confC+'">置信度：'+g.conf+(g.conf==='低'?'（不作为选题依据）':'')+'</span></div>'+
+    '<p style="margin:4px 0;"><b>结论：</b>'+g.claim+'</p>'+
+    '<p style="margin:4px 0;color:var(--ink2);"><b>理由：</b>'+g.warrant+'</p>'+
+    '<p style="margin:4px 0;"><b>依据：</b><button type="button" class="cite" data-g="'+g.id+'" title="点开核验 quote 原文定位">'+esc(g.ev.doc)+'（'+g.ev.pos+'）</button></p>'+
+    '<p class="hint" style="margin:4px 0 0;">依据文献：'+g.docs.map(d=>'<button type="button" class="cite" data-d="'+d+'" title="联动：高亮该文献速读卡片">['+d+']</button>').join(' ')+'（点击高亮卡片，联动②）</p></div>';
+  }).join('');
+  $('gapList').querySelectorAll('[data-g]').forEach(a=>a.addEventListener('click', ()=>{ const g=GAPS.find(x=>x.id===+a.dataset.g); showEvidence(g); highlightDocs(g.docs); }));
+  $('gapList').querySelectorAll('[data-d]').forEach(a=>a.addEventListener('click', ()=> highlightDocs([+a.dataset.d])));
+}
+function showEvidence(g){
+  $('evBody').innerHTML='<p><b>结论：</b>'+g.claim+'</p><p style="color:var(--ink2);"><b>理由（Warrant）：</b>'+g.warrant+'</p>'+
+  '<div class="quote">'+esc(g.ev.quote)+'</div>'+
+  '<p class="kv"><b>文献：</b>'+esc(g.ev.doc)+'<br><b>定位：</b>'+g.ev.pos+'<br><b>语言：</b>'+g.ev.lang+'<br><b>校验状态：</b>'+g.ev.check+'</p>';
+  $('evModal').classList.add('open');
+}
+function highlightDocs(ids){
+  resetTopic();
+  const docs=POOL.filter(d=>ids.includes(POOL.indexOf(d)+1));
+  if(!docs.length) return;
+  let n=0;
+  const timerId=setInterval(()=>{
+    const cards=[...document.querySelectorAll('.doc-card')];
+    for(const c of cards){ if(docs.some(d=>d.t===c.dataset.doc)){ c.classList.add('hl'); n++; c.scrollIntoView({behavior:'smooth',block:'center'}); } }
+    clearInterval(timerId);
+    toast('联动②：已高亮依据文献卡片（'+docs.length+' 篇）并打开 quote 定位');
+  },60);
+}
+$('evClose').addEventListener('click', ()=> $('evModal').classList.remove('open'));
+$('evModal').addEventListener('click', e=>{ if(e.target===$('evModal')) $('evModal').classList.remove('open'); });
+
+/* 板块四：候选选题 */
+function renderCands(){
+  $('candList').innerHTML=CANDS.map(c=>'<div class="cand-card"><h3 style="margin:0 0 6px;font-size:14px;">'+esc(c.t)+'</h3>'+
+  '<p style="margin:4px 0;"><b>对应缺口：</b>'+c.gaps.map(g=>'<button type="button" class="cite" data-gjump="'+g+'" title="跳转并高亮缺口 '+g+'">缺口 '+g+'</button>').join('、')+'（点击跳转，联动③）</p>'+
+  '<p style="margin:4px 0;color:var(--ink2);"><b>新颖性论证（相对本批文献）：</b>'+c.novelty+'</p>'+
+  '<p style="margin:4px 0;color:var(--ink2);"><b>可行性假设：</b>'+c.feas+'</p>'+
+  '<p class="hint" style="margin:4px 0;"><b>依据文献：</b>'+c.docs.map(d=>'<button type="button" class="cite" data-d="'+d+'" title="展示该文献摘要（联动④）">['+d+'] '+esc(POOL[d-1].t.slice(0,18))+'…</button>').join('　')+'</p></div>').join('');
+  $('candList').querySelectorAll('[data-gjump]').forEach(a=>a.addEventListener('click', ()=>{
+    const g=+a.dataset.gjump; state.selGap=g; renderGaps();
+    const el=document.getElementById('gap'+g); if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+    toast('联动③：已跳转并高亮缺口 '+g+'，依据文献列表见该条目');
+  }));
+  $('candList').querySelectorAll('[data-d]').forEach(a=>a.addEventListener('click', ()=> showDoc(POOL[+a.dataset.d-1].t)));
+}
+
+/* 对话追问 */
+function renderChat(){
+  $('presetQs').innerHTML=PRESET.map(q=>'<button type="button" class="tf" data-q="'+esc(q)+'" title="一键提问：'+esc(q)+'">'+esc(q)+'</button>').join('');
+  $('chatBox').innerHTML='<div class="msg bot"><div class="who">助手 · 开场</div><div class="bubble">你好，我已读完本批演示文献。回答仅基于本批文献，无依据时我会明确拒答。可点上方预置问题，也可自由提问（历史保留最近 10 轮）。</div></div>';
+  state.chat=[];
+}
+function ask(q){
+  addMsg('user', q);
+  const hit=CHAT_QA.find(x=>x.keys.some(k=>q.includes(k)));
+  setTimeout(()=>{
+    if(hit) addMsg('bot', hit.a, hit.refs);
+    else addMsg('bot', REFUSE+'（PRD §6.8 固定文案拒答演示）。可以试试预置问题。', []);
+    const box=$('chatBox');
+    if(box.querySelectorAll('.msg').length>21){
+      const msgs=box.querySelectorAll('.msg');
+      msgs[0].remove(); msgs[1].remove();
+      toast('对话历史仅保留最近 10 轮（PRD §6.8）');
+    }
+  }, 550);
+}
+function addMsg(who, body, refs){
+  const box=$('chatBox'); const d=document.createElement('div'); d.className='msg '+who;
+  let refHtml='';
+  if(refs&&refs.length) refHtml='<div class="refs">依据：'+refs.map(r=>'<button type="button" class="cite" data-ref="'+r+'" title="定位该文献速读卡片">['+r+'] '+esc(POOL[r-1].t.slice(0,16))+'…</button>').join('　')+'</div>';
+  d.innerHTML='<div class="who">'+(who==='user'?'你':'助手')+'</div><div class="bubble">'+esc(body)+'</div>'+refHtml;
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+  state.chat.push({who,body,refs:refs||[]});
+  d.querySelectorAll('[data-ref]').forEach(a=>a.addEventListener('click', ()=> highlightDocs([+a.dataset.ref])));
+}
+$('presetQs').addEventListener('click', e=>{ const el=e.target.closest('.tf'); if(el) ask(el.dataset.q); });
+$('btnSend').addEventListener('click', ()=>{ const q=$('chatInput').value.trim(); if(!q){ toast('请输入问题', true); return; } $('chatInput').value=''; ask(q); });
+$('chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('btnSend').click(); } });
+$('btnChatExport').addEventListener('click', ()=>{
+  if(!state.chat.length){ toast('尚无对话内容可导出', true); return; }
+  state.chatText=state.chat.map(m=>'【'+(m.who==='user'?'你':'助手')+'】\n'+m.body+(m.refs&&m.refs.length?('\n依据：'+m.refs.map(r=>'['+r+'] '+POOL[r-1].t).join('；')):'')).join('\n\n');
+  toast('对话已生成：将作为第 7 节附录写入报告（打开「导出报告」查看）');
+});
+
+/* 报告导出（HTML / Markdown 演示，按 PRD §6.9 模板） */
+function reportSections(){
+  const cov=state.coverage||{total:14,ok:12,meta:1,skip:1,reg:0,rate:86};
+  const md=[];
+  md.push('# 研究缺口与选题分析报告（演示）');
+  md.push('> 生成时间：'+new Date().toLocaleString()+'　|　分析范围：仅本批文献，不代表领域全局');
+  md.push('> 演示数据：未解析自备文件正文；题录/检索/分析结论均为演示数据。');
+  md.push('## 1. 3 分钟看懂（摘要置顶）');
+  md.push('这批演示文献集中在工程管理数字化转型与项目管理绩效两大方向；热点为 BIM/智慧工地应用，冷门为跨学科研究。识别出 5 条本批文献范围内的研究缺口（2 高置信度、2 中、1 低），据此生成 3 个候选选题。低置信度缺口不作为选题依据。');
+  md.push('## 2. 文献覆盖清单');
+  md.push('共 '+cov.total+' 篇：解析成功 '+cov.ok+' 篇、仅元数据 '+cov.meta+' 篇、跳过（扫描件）'+cov.skip+' 篇、仅登记未解析正文 '+cov.reg+' 篇；覆盖率 '+cov.rate+'%。'+(cov.rate<50?'⚠ 覆盖率低于 50%，结论可信度受限，建议补传文献后重跑。':''));
+  md.push('## 3. 主题聚类与热点（含热度图例）');
+  md.push(TOPICS.map(t=>'- '+t.name+'：'+t.docs+' 篇（热度 '+t.heat+'%，热度＝主题文献数/总文献数），关键词：'+t.kw).join('\n'));
+  md.push('## 4. 研究缺口清单（类型 / gap_mode / confidence / 理由 / 证据）');
+  md.push(GAPS.map(g=>'- 【'+g.type+'｜'+g.mode+'｜置信度 '+g.conf+'】'+g.claim+'\n  - 理由：'+g.warrant+'\n  - 依据：'+g.ev.doc+'（'+g.ev.pos+'）'+'\n  - 引文（'+g.ev.lang.split('（')[0]+'）：'+g.ev.quote+'\n  - 校验：'+g.ev.check).join('\n'));
+  md.push('## 5. 候选选题（对应缺口 / 新颖性 / 可行性假设 / 依据文献）');
+  md.push(CANDS.map(c=>'- '+c.t+'\n  - 对应缺口：'+c.gaps.join('、')+'\n  - 新颖性（相对本批文献）：'+c.novelty+'\n  - 可行性假设：'+c.feas+'\n  - 依据文献：'+c.docs.map(d=>'['+d+'] '+POOL[d-1].t).join('；')).join('\n'));
+  md.push('## 6. 方法说明与局限');
+  md.push('数据源：用户导入文献清单（自备 PDF 正文未解析）；检索/补全：演示数据；模型：演示；流程：全文解析→速读→聚类→缺口→选题。局限：结论仅限本批文献范围，不代表领域全局；低置信度缺口不作选题依据；引文为演示片段（正式版须经 AC-1 自动校验＋抽样人工核验）。');
+  if(state.chatText){ md.push('## 7. 对话记录（附录）'); md.push(state.chatText); }
+  md.push('## 8. 生成时间与版本');
+  md.push('原型版本：prototype.html v0.3（交互原型 · 演示）　|　依据：04-PRD v0.3（已确认）');
+  return md;
+}
+$('btnExport').addEventListener('click', ()=>{
+  const md=reportSections();
+  $('repBody').innerHTML=md.map(x=>{ const h=x.match(/^## (.*)/); return h?'<h4 style="margin:12px 0 4px;">'+esc(h[1])+'</h4>':('<p style="margin:4px 0;white-space:pre-wrap;">'+esc(x)+'</p>'); }).join('');
+  $('repModal').classList.add('open');
+  state.mdText=md.join('\n\n');
+});
+$('repDownload').addEventListener('click', ()=>{
+  if(!state.mdText){ toast('请先打开报告预览', true); return; }
+  const html='<!DOCTYPE html><meta charset="utf-8"><title>分析报告（演示）</title><body style="font-family:system-ui,\'Microsoft YaHei\',sans-serif;max-width:760px;margin:24px auto;line-height:1.75;"><pre style="white-space:pre-wrap;">'+esc(state.mdText)+'</pre></body>';
+  const blob=new Blob([html], {type:'text/html;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='分析报告_演示_v0.3.html'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  toast('报告 HTML 已下载（演示，自包含离线可打开）');
+});
+$('repCopyMd').addEventListener('click', ()=>{
+  if(!state.mdText){ toast('请先打开报告预览', true); return; }
+  navigator.clipboard.writeText(state.mdText).then(()=>toast('Markdown 已复制到剪贴板'), ()=>toast('复制失败，请手动复制弹窗内容', true));
+});
+$('repClose').addEventListener('click', ()=> $('repModal').classList.remove('open'));
+$('repModal').addEventListener('click', e=>{ if(e.target===$('repModal')) $('repModal').classList.remove('open'); });
+
+/* 初始化 */
+renderDocs(); renderFileList([]); checkStep1();
+</script>
+</body>
+</html>
